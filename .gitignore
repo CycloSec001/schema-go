@@ -1,0 +1,45 @@
+# Build artifacts
+build/
+dist/
+*.exe
+
+# Compiled agent binary at root (transient)
+/agent
+
+# Go
+*.test
+*.out
+coverage.html
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temp
+/tmp/
+
+# ──── Repository Hygiene (generated artifacts) ────
+
+# Test artifacts (regenerated per run, never committed)
+test/artifacts/
+
+# Evidence bundles (signed evidence stored outside source tree)
+evidence/
+
+# Package outputs
+*.deb
+*.rpm
+*.pkg
+*.msi
+
+# Repeated raw logs
+*.log
+
+# Cross-build distribution output (covered by dist/ above)

@@ -1,0 +1,9 @@
+.git
+**/.git
+bin/
+dist/
+build/
+tmp/
+*.test
+*.out
+coverage*

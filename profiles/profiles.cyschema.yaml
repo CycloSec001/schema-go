@@ -1,0 +1,71 @@
+{
+  "contract_version": "2.0.0",
+  "profiles": [
+    {
+      "id": "agent-v2",
+      "stage": "agent",
+      "boundary": "agent",
+      "enabled_layers": ["transport", "schema", "business", "security", "enrichment", "output"],
+      "required_paths": [
+        "event.id", "event.kind", "event.occurred_at",
+        "event.original.content_type", "event.original.encoding", "event.original.payload", "event.original.truncated",
+        "pipeline.contract.name", "pipeline.contract.version", "pipeline.stage", "pipeline.trace_id", "pipeline.processing",
+        "validation"
+      ],
+      "forbidden_paths": [
+        "transport.tenant_id", "transport.ingestion_id", "transport.received_at", "transport.ingress", "transport.auth",
+        "event.category", "event.action", "event.outcome"
+      ],
+      "forbidden_prefixes": ["enrichment.geo", "enrichment.network", "enrichment.file", "enrichment.asset", "enrichment.threat", "enrichment.behavior", "enrichment.risk", "enrichment.runs"],
+      "warning_codes": ["source.raw_truncated", "source.timestamp_late", "source.clock_skew", "source.observer_incomplete", "source.context_partial", "source.taxonomy_unresolved"]
+    },
+    {
+      "id": "ingress-v2",
+      "stage": "ingested",
+      "boundary": "ingress",
+      "enabled_layers": ["transport", "authentication", "batch", "schema", "business", "security", "enrichment", "output"],
+      "required_paths": [
+        "transport.tenant_id", "transport.ingestion_id", "transport.received_at", "transport.source.kind", "transport.source.name", "transport.auth.method", "transport.auth.principal_id",
+        "event.id", "event.kind", "event.occurred_at", "event.domain", "event.type",
+        "event.original.content_type", "event.original.encoding", "event.original.payload", "event.original.truncated",
+        "pipeline.contract.name", "pipeline.contract.version", "pipeline.stage", "pipeline.trace_id", "pipeline.root_event_id", "pipeline.processing",
+        "validation"
+      ],
+      "forbidden_paths": ["event.category", "event.action", "event.outcome"],
+      "forbidden_prefixes": [],
+      "warning_codes": ["ingress.raw_truncated", "ingress.late_event", "ingress.optional_context_missing", "ingress.adapter_normalized", "ingress.source_id_missing", "ingress.dedup_key_unavailable"]
+    },
+    {
+      "id": "parsed-v2",
+      "stage": "parsed",
+      "boundary": "parser_output",
+      "enabled_layers": ["schema", "business", "security", "enrichment", "output"],
+      "required_paths": [
+        "transport.tenant_id", "transport.ingestion_id", "transport.received_at", "transport.source.kind", "transport.source.name", "transport.auth.method", "transport.auth.principal_id",
+        "event.id", "event.kind", "event.occurred_at", "event.domain", "event.type", "event.category", "event.action", "event.outcome",
+        "event.original.content_type", "event.original.encoding", "event.original.payload", "event.original.truncated",
+        "pipeline.contract.name", "pipeline.contract.version", "pipeline.stage", "pipeline.trace_id", "pipeline.root_event_id", "pipeline.processing",
+        "validation"
+      ],
+      "forbidden_paths": [],
+      "forbidden_prefixes": ["enrichment.geo", "enrichment.network", "enrichment.file", "enrichment.asset", "enrichment.threat.indicators"],
+      "warning_codes": ["parse.partial", "parse.unknown_category", "parse.unknown_action", "parse.unknown_outcome", "parse.parent_process_missing", "parse.os_missing", "parse.field_conflict_resolved", "parse.field_dropped"]
+    },
+    {
+      "id": "enriched-v2",
+      "stage": "enriched",
+      "boundary": "enricher_output",
+      "enabled_layers": ["schema", "business", "security", "enrichment", "output"],
+      "required_paths": [
+        "transport.tenant_id", "transport.ingestion_id", "transport.received_at", "transport.source.kind", "transport.source.name", "transport.auth.method", "transport.auth.principal_id",
+        "event.id", "event.kind", "event.occurred_at", "event.domain", "event.type", "event.category", "event.action", "event.outcome",
+        "event.original.content_type", "event.original.encoding", "event.original.payload", "event.original.truncated",
+        "pipeline.contract.name", "pipeline.contract.version", "pipeline.stage", "pipeline.trace_id", "pipeline.root_event_id", "pipeline.processing",
+        "validation"
+      ],
+      "forbidden_paths": [],
+      "forbidden_prefixes": [],
+      "warning_codes": ["enrichment.partial", "enrichment.failed_noncritical", "enrichment.no_geo_result", "enrichment.no_ti_match", "enrichment.stale_provider_data", "enrichment.low_confidence"]
+    }
+  ]
+}

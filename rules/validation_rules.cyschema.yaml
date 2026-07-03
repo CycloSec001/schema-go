@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "issue_limit": 100,
+  "limits": {
+    "nesting_depth": 32,
+    "event_bytes": 1048576,
+    "batch_events": 500,
+    "batch_bytes": 20971520,
+    "agent_labels": 64,
+    "label_key_bytes": 128,
+    "label_value_bytes": 512
+  },
+  "timestamp": {
+    "max_precision": "microsecond",
+    "future_error_seconds": 300,
+    "late_warning_seconds": 86400
+  },
+  "extensions": {
+    "required_namespace_prefix": "cyclosec.",
+    "max_namespaces": 64,
+    "max_total_bytes": 262144
+  },
+  "risk_boundaries": {
+    "low_max_exclusive": 40,
+    "medium_max_exclusive": 70,
+    "high_max_exclusive": 90,
+    "critical_max_inclusive": 100
+  }
+}
