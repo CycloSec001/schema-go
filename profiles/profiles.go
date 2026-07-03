@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/cyclosec/schema-go/v2/schema"
+	"github.com/CycloSec001/schema-go/v2/schema"
 )
 
 //go:embed profiles.cyschema.yaml

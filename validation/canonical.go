@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/cyclosec/schema-go/v2/schema"
+	"github.com/CycloSec001/schema-go/v2/schema"
 )
 
 // CanonicalJSONHasher hashes the four contract sections covered by validation.

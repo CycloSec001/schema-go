@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cyclosec/schema-go/v2/schema"
+	"github.com/CycloSec001/schema-go/v2/schema"
 )
 
 func pointer[T any](value T) *T { return &value }

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/cyclosec/schema-go/v2/profiles"
-	"github.com/cyclosec/schema-go/v2/schema"
+	"github.com/CycloSec001/schema-go/v2/profiles"
+	"github.com/CycloSec001/schema-go/v2/schema"
 )
 
 func (engine *Engine) ValidateBatch(_ context.Context, batch schema.IngestBatchV2, ctx Context) schema.ValidationResult {

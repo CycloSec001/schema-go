@@ -8,8 +8,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/cyclosec/schema-go/v2/rules"
-	"github.com/cyclosec/schema-go/v2/schema"
+	"github.com/CycloSec001/schema-go/v2/rules"
+	"github.com/CycloSec001/schema-go/v2/schema"
 )
 
 var (

@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	ownershipsource "github.com/cyclosec/schema-go/v2/ownership"
-	"github.com/cyclosec/schema-go/v2/profiles"
-	"github.com/cyclosec/schema-go/v2/rules"
-	"github.com/cyclosec/schema-go/v2/schema"
+	ownershipsource "github.com/CycloSec001/schema-go/v2/ownership"
+	"github.com/CycloSec001/schema-go/v2/profiles"
+	"github.com/CycloSec001/schema-go/v2/rules"
+	"github.com/CycloSec001/schema-go/v2/schema"
 )
 
 var layerOrder = [...]schema.ValidationLayer{

@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/cyclosec/schema-go/v2/schema"
+	"github.com/CycloSec001/schema-go/v2/schema"
 )
 
 type RunMetric struct {

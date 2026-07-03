@@ -3,9 +3,9 @@ package validation
 import (
 	"reflect"
 
-	ownershipsource "github.com/cyclosec/schema-go/v2/ownership"
-	"github.com/cyclosec/schema-go/v2/profiles"
-	"github.com/cyclosec/schema-go/v2/schema"
+	ownershipsource "github.com/CycloSec001/schema-go/v2/ownership"
+	"github.com/CycloSec001/schema-go/v2/profiles"
+	"github.com/CycloSec001/schema-go/v2/schema"
 )
 
 func validateSecurity(event schema.UnifiedEventV2, ctx Context, profile profiles.Descriptor, ownership ownershipsource.Manifest) []issue {
