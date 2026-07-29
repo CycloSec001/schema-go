@@ -3,8 +3,12 @@ package schema
 import "context"
 
 const (
-	UnifiedEventV2Subject = "cyclosec.unified-event-v2"
-	IngestBatchV2Subject  = "cyclosec.ingest-batch-v2"
+	UnifiedEventV2Subject                     = "cyclosec.unified-event-v2"
+	IngestBatchV2Subject                      = "cyclosec.ingest-batch-v2"
+	DetectionFindingV1Subject                 = "cyclosec.detection-finding-v1"
+	DeadLetterRecordV1Subject                 = "cyclosec.dead-letter-v1"
+	DetectionFindingV1Version SemanticVersion = "1.0.0"
+	DeadLetterRecordV1Version SemanticVersion = "1.0.0"
 )
 
 // RegistrySchema describes an approved immutable physical schema. SchemaID is

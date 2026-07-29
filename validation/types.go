@@ -11,7 +11,7 @@ import (
 
 const (
 	ValidatorName    = "cyclosec-shared-validator"
-	ValidatorVersion = "2.0.0"
+	ValidatorVersion = "2.1.0"
 )
 
 type AuthContext struct {

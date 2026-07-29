@@ -1,0 +1,259 @@
+{
+  "fields": [
+    {
+      "name": "artifact_type",
+      "type": "string"
+    },
+    {
+      "name": "schema_version",
+      "type": "string"
+    },
+    {
+      "name": "dead_letter_id",
+      "type": "string"
+    },
+    {
+      "name": "failed_at",
+      "type": {
+        "logicalType": "iso-8601-timestamp",
+        "type": "string"
+      }
+    },
+    {
+      "name": "service",
+      "type": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "version",
+            "type": "string"
+          }
+        ],
+        "name": "ServiceMetadata",
+        "namespace": "io.cyclosec.contracts",
+        "type": "record"
+      }
+    },
+    {
+      "name": "boundary",
+      "type": "string"
+    },
+    {
+      "name": "failed_layer",
+      "type": {
+        "name": "ValidationLayer",
+        "namespace": "io.cyclosec.contracts",
+        "symbols": [
+          "transport",
+          "authentication",
+          "batch",
+          "schema",
+          "business",
+          "security",
+          "enrichment",
+          "output"
+        ],
+        "type": "enum"
+      }
+    },
+    {
+      "name": "retryability",
+      "type": {
+        "name": "Retryability",
+        "namespace": "io.cyclosec.contracts",
+        "symbols": [
+          "never",
+          "transient",
+          "after_configuration",
+          "safe_replay"
+        ],
+        "type": "enum"
+      }
+    },
+    {
+      "name": "disposition",
+      "type": {
+        "name": "Disposition",
+        "namespace": "io.cyclosec.contracts",
+        "symbols": [
+          "reject",
+          "dlq",
+          "security_quarantine",
+          "operational_quarantine",
+          "local_hold"
+        ],
+        "type": "enum"
+      }
+    },
+    {
+      "name": "attempt_count",
+      "type": "long"
+    },
+    {
+      "name": "replay_eligible",
+      "type": "boolean"
+    },
+    {
+      "name": "source",
+      "type": {
+        "fields": [
+          {
+            "name": "topic",
+            "type": "string"
+          },
+          {
+            "name": "partition",
+            "type": "long"
+          },
+          {
+            "name": "offset",
+            "type": "long"
+          },
+          {
+            "name": "consumer_group",
+            "type": "string"
+          },
+          {
+            "default": null,
+            "name": "record_timestamp",
+            "type": [
+              "null",
+              {
+                "logicalType": "iso-8601-timestamp",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "name": "DeadLetterSource",
+        "namespace": "io.cyclosec.contracts",
+        "type": "record"
+      }
+    },
+    {
+      "name": "schema",
+      "type": {
+        "fields": [
+          {
+            "default": null,
+            "name": "schema_id",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          {
+            "default": null,
+            "name": "version",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          {
+            "default": null,
+            "name": "fingerprint",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        ],
+        "name": "DeadLetterSchema",
+        "namespace": "io.cyclosec.contracts",
+        "type": "record"
+      }
+    },
+    {
+      "name": "validation",
+      "type": {
+        "items": {
+          "fields": [
+            {
+              "name": "code",
+              "type": "string"
+            },
+            {
+              "name": "path",
+              "type": "string"
+            },
+            {
+              "name": "severity",
+              "type": {
+                "name": "ValidationIssueSeverity",
+                "namespace": "io.cyclosec.contracts",
+                "symbols": [
+                  "warning",
+                  "error"
+                ],
+                "type": "enum"
+              }
+            },
+            {
+              "default": null,
+              "name": "message",
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          ],
+          "name": "DeadLetterIssue",
+          "namespace": "io.cyclosec.contracts",
+          "type": "record"
+        },
+        "type": "array"
+      }
+    },
+    {
+      "name": "payload_digest",
+      "type": "string"
+    },
+    {
+      "default": null,
+      "name": "payload_reference",
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    {
+      "default": null,
+      "name": "tenant_id",
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    {
+      "default": null,
+      "name": "event_id",
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    {
+      "default": null,
+      "name": "trace_id",
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    {
+      "default": null,
+      "name": "ingestion_id",
+      "type": [
+        "null",
+        "string"
+      ]
+    }
+  ],
+  "name": "DeadLetterRecordV1",
+  "namespace": "io.cyclosec.contracts",
+  "type": "record"
+}

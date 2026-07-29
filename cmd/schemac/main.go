@@ -58,17 +58,24 @@ func main() {
 	must(validate(spec))
 	generated, err := render(spec, source)
 	must(err)
-	outPath := filepath.Join(root, "schema", "model.gen.go")
+	outputs, err := renderAdditionalArtifacts(spec, source)
+	must(err)
+	outputs[filepath.Join("schema", "model.gen.go")] = generated
 	if *check {
-		current, err := os.ReadFile(outPath)
-		must(err)
-		if !bytes.Equal(current, generated) {
-			panic("generated schema is stale; run go generate ./...")
+		for relativePath, expected := range outputs {
+			current, err := os.ReadFile(filepath.Join(root, relativePath))
+			must(err)
+			if !bytes.Equal(current, expected) {
+				panic("generated schema is stale at " + relativePath + "; run go generate ./...")
+			}
 		}
 		return
 	}
-	must(os.MkdirAll(filepath.Dir(outPath), 0o755))
-	must(os.WriteFile(outPath, generated, 0o644))
+	for relativePath, content := range outputs {
+		outPath := filepath.Join(root, relativePath)
+		must(os.MkdirAll(filepath.Dir(outPath), 0o755))
+		must(os.WriteFile(outPath, content, 0o644))
+	}
 }
 
 func findRoot() (string, error) {
@@ -144,7 +151,7 @@ func validate(spec idl) error {
 func isKnownSemanticType(semantic string, definitions map[string]bool) bool {
 	semantic = strings.TrimSuffix(strings.TrimSuffix(semantic, "[]"), "?")
 	switch semantic {
-	case "string", "bool", "int", "int64", "float64", "time", "duration", "map_string", "map_any":
+	case "string", "bool", "int", "int64", "float64", "time", "duration", "map_string", "map_float", "map_any":
 		return true
 	default:
 		return definitions[semantic]
@@ -244,6 +251,8 @@ func goType(semantic string, optional bool) string {
 		typ = "time.Duration"
 	case "map_string":
 		return "map[string]string"
+	case "map_float":
+		return "map[string]float64"
 	case "map_any":
 		return "map[string]json.RawMessage"
 	default:

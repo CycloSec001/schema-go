@@ -1,0 +1,55 @@
+{
+  "anomaly_score": 65,
+  "artifact_type": "detection_finding",
+  "baseline_snapshot": {
+    "entities": {
+      "process": {
+        "historical_observations": 90
+      }
+    }
+  },
+  "confidence": 0.8,
+  "contributing_dimensions": [
+    "process.process_chain"
+  ],
+  "detected_at": "2026-01-01T00:00:02Z",
+  "detector": {
+    "model_version": "ade-statistical-v1",
+    "name": "cyclosec-ade",
+    "service_version": "1.0.0"
+  },
+  "dimension_scores": {
+    "process.process_chain": 5
+  },
+  "drift_score": 0.2,
+  "entities": {
+    "endpoint_id": "endpoint-conformance",
+    "process_name": "conformance.exe",
+    "user_id": "user-conformance"
+  },
+  "event_ref": {
+    "event_id": "018f5e5c-1f5f-7000-8000-000000000002",
+    "occurred_at": "2026-01-01T00:00:00Z",
+    "root_event_id": "018f5e5c-1f5f-7000-8000-000000000002",
+    "schema": {
+      "name": "UnifiedEvent",
+      "version": "2.1.0"
+    },
+    "tenant_id": "tenant-conformance",
+    "trace_id": "018f5e5c-1f5f-7000-8000-000000000003"
+  },
+  "event_type": "process_execution",
+  "explanation": "user-conformance: process chain was new; baseline: not observed in 90 days.",
+  "finding_id": "018f5e5c-1f5f-7000-8000-000000000004",
+  "ioc": {
+    "details": [],
+    "matched": false
+  },
+  "schema_version": "1.0.0",
+  "score_breakdown": {
+    "weighted_deviation": 5
+  },
+  "severity": "high",
+  "tenant_id": "tenant-conformance",
+  "trust_score": 85
+}

@@ -1,0 +1,30 @@
+{
+  "bundle_version": "2.1.0",
+  "fixtures": [
+    {
+      "expected": "valid",
+      "name": "dead_letter_record_v1_valid",
+      "path": "generated/conformance/dead_letter_record_v1_valid.json",
+      "sha256": "c040d667748f4c2502b90602c41de80bcb9d4b4fabc5a985b3d13063cbfe1e33"
+    },
+    {
+      "expected": "valid",
+      "name": "detection_finding_v1_valid",
+      "path": "generated/conformance/detection_finding_v1_valid.json",
+      "sha256": "c54934f3b8760b42a89b8767c00041ff11c1c421159349ca2e863661d12c7506"
+    },
+    {
+      "expected": "invalid",
+      "name": "unified_event_v2_1_unknown_field_invalid",
+      "path": "generated/conformance/unified_event_v2_1_unknown_field_invalid.json",
+      "sha256": "50e6c4e559d1ecf615904e8e1d92873503122d3a41af4cec96281eec04859a13"
+    },
+    {
+      "expected": "valid",
+      "name": "unified_event_v2_1_valid",
+      "path": "generated/conformance/unified_event_v2_1_valid.json",
+      "sha256": "a0786125212365f58b16539db1f9407f468ce3a7e16a2c32a7956fcaa0752fb8"
+    }
+  ],
+  "idl_fingerprint": "3498b511686d152ad4a0054343faa31f4f0c14ce3fb35b244edb21084ef81eb7"
+}

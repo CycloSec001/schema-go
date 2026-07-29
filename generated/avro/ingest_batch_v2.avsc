@@ -1,0 +1,2157 @@
+{
+  "fields": [
+    {
+      "name": "schema_version",
+      "type": "string"
+    },
+    {
+      "name": "batch_id",
+      "type": "string"
+    },
+    {
+      "name": "tenant",
+      "type": {
+        "fields": [
+          {
+            "name": "id",
+            "type": "string"
+          }
+        ],
+        "name": "TenantClaim",
+        "namespace": "io.cyclosec.contracts",
+        "type": "record"
+      }
+    },
+    {
+      "name": "agent",
+      "type": {
+        "fields": [
+          {
+            "name": "id",
+            "type": "string"
+          },
+          {
+            "name": "version",
+            "type": "string"
+          },
+          {
+            "default": null,
+            "name": "device_id",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          {
+            "default": null,
+            "name": "hostname",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          {
+            "default": null,
+            "name": "os",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          {
+            "default": null,
+            "name": "labels",
+            "type": [
+              "null",
+              {
+                "type": "map",
+                "values": "string"
+              }
+            ]
+          }
+        ],
+        "name": "AgentClaim",
+        "namespace": "io.cyclosec.contracts",
+        "type": "record"
+      }
+    },
+    {
+      "default": null,
+      "name": "signature",
+      "type": [
+        "null",
+        {
+          "fields": [
+            {
+              "name": "algorithm",
+              "type": {
+                "type": "string",
+                "x-cyclosec-allowed-values": [
+                  "hmac-sha256"
+                ]
+              }
+            },
+            {
+              "name": "key_id",
+              "type": "string"
+            },
+            {
+              "name": "value",
+              "type": "string"
+            }
+          ],
+          "name": "BatchSignature",
+          "namespace": "io.cyclosec.contracts",
+          "type": "record"
+        }
+      ]
+    },
+    {
+      "name": "sent_at",
+      "type": {
+        "logicalType": "iso-8601-timestamp",
+        "type": "string"
+      }
+    },
+    {
+      "name": "event_count",
+      "type": "long"
+    },
+    {
+      "name": "events",
+      "type": {
+        "items": {
+          "fields": [
+            {
+              "name": "transport",
+              "type": {
+                "fields": [
+                  {
+                    "default": null,
+                    "name": "tenant_id",
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "ingestion_id",
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "received_at",
+                    "type": [
+                      "null",
+                      {
+                        "logicalType": "iso-8601-timestamp",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "source",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "kind",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "name",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        ],
+                        "name": "TransportSource",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "agent",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "id",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "version",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "labels",
+                            "type": [
+                              "null",
+                              {
+                                "type": "map",
+                                "values": "string"
+                              }
+                            ]
+                          }
+                        ],
+                        "name": "TransportAgent",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "batch",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "id",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "index",
+                            "type": [
+                              "null",
+                              "long"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "count",
+                            "type": [
+                              "null",
+                              "long"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "sent_at",
+                            "type": [
+                              "null",
+                              {
+                                "logicalType": "iso-8601-timestamp",
+                                "type": "string"
+                              }
+                            ]
+                          }
+                        ],
+                        "name": "EventBatch",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "ingress",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "peer_ip",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "protocol",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        ],
+                        "name": "IngressMetadata",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "auth",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "method",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "principal_id",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "key_id",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        ],
+                        "name": "AuthMetadata",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  }
+                ],
+                "name": "TransportMetadata",
+                "namespace": "io.cyclosec.contracts",
+                "type": "record"
+              }
+            },
+            {
+              "name": "event",
+              "type": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "type": "string"
+                  },
+                  {
+                    "default": null,
+                    "name": "source_id",
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  {
+                    "name": "kind",
+                    "type": "string"
+                  },
+                  {
+                    "name": "occurred_at",
+                    "type": {
+                      "logicalType": "iso-8601-timestamp",
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "default": null,
+                    "name": "observed_at",
+                    "type": [
+                      "null",
+                      {
+                        "logicalType": "iso-8601-timestamp",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "domain",
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "type",
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "category",
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "action",
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "outcome",
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "severity",
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "message",
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  {
+                    "name": "original",
+                    "type": {
+                      "fields": [
+                        {
+                          "name": "content_type",
+                          "type": "string"
+                        },
+                        {
+                          "name": "encoding",
+                          "type": "string"
+                        },
+                        {
+                          "name": "payload",
+                          "type": "string"
+                        },
+                        {
+                          "name": "truncated",
+                          "type": "boolean"
+                        }
+                      ],
+                      "name": "OriginalEvidence",
+                      "namespace": "io.cyclosec.contracts",
+                      "type": "record"
+                    }
+                  },
+                  {
+                    "default": null,
+                    "name": "log",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "facility",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        ],
+                        "name": "EventLog",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "source",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "name",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "vendor",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "product",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "version",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        ],
+                        "name": "EventSource",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "actor",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "id",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "name",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "type",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "privilege",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "domain",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "email",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        ],
+                        "name": "Actor",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "target",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "id",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "name",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "type",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        ],
+                        "name": "Target",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "observer",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "id",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "hostname",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "fqdn",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "os",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "ip",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "mac",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "interface",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        ],
+                        "name": "Observer",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "authentication",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "logon_type",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "method",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "mfa_used",
+                            "type": [
+                              "null",
+                              "boolean"
+                            ]
+                          }
+                        ],
+                        "name": "AuthenticationFacts",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "process",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "pid",
+                            "type": [
+                              "null",
+                              "long"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "name",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "executable",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "command_line",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "hash",
+                            "type": [
+                              "null",
+                              {
+                                "fields": [
+                                  {
+                                    "default": null,
+                                    "name": "algorithm",
+                                    "type": [
+                                      "null",
+                                      "string"
+                                    ]
+                                  },
+                                  {
+                                    "default": null,
+                                    "name": "value",
+                                    "type": [
+                                      "null",
+                                      "string"
+                                    ]
+                                  }
+                                ],
+                                "name": "Hash",
+                                "namespace": "io.cyclosec.contracts",
+                                "type": "record"
+                              }
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "parent",
+                            "type": [
+                              "null",
+                              {
+                                "fields": [
+                                  {
+                                    "default": null,
+                                    "name": "pid",
+                                    "type": [
+                                      "null",
+                                      "long"
+                                    ]
+                                  },
+                                  {
+                                    "default": null,
+                                    "name": "name",
+                                    "type": [
+                                      "null",
+                                      "string"
+                                    ]
+                                  }
+                                ],
+                                "name": "ParentProcess",
+                                "namespace": "io.cyclosec.contracts",
+                                "type": "record"
+                              }
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "resource",
+                            "type": [
+                              "null",
+                              {
+                                "fields": [
+                                  {
+                                    "default": null,
+                                    "name": "cpu_percent",
+                                    "type": [
+                                      "null",
+                                      "double"
+                                    ]
+                                  },
+                                  {
+                                    "default": null,
+                                    "name": "memory_bytes",
+                                    "type": [
+                                      "null",
+                                      "long"
+                                    ]
+                                  }
+                                ],
+                                "name": "ProcessResource",
+                                "namespace": "io.cyclosec.contracts",
+                                "type": "record"
+                              }
+                            ]
+                          }
+                        ],
+                        "name": "Process",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "file",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "path",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "name",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "action",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "size_bytes",
+                            "type": [
+                              "null",
+                              "long"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "hashes",
+                            "type": [
+                              "null",
+                              {
+                                "items": {
+                                  "fields": [
+                                    {
+                                      "name": "algorithm",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "name": "value",
+                                      "type": "string"
+                                    }
+                                  ],
+                                  "name": "FileHash",
+                                  "namespace": "io.cyclosec.contracts",
+                                  "type": "record"
+                                },
+                                "type": "array"
+                              }
+                            ]
+                          }
+                        ],
+                        "name": "File",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "network",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "source",
+                            "type": [
+                              "null",
+                              {
+                                "fields": [
+                                  {
+                                    "default": null,
+                                    "name": "ip",
+                                    "type": [
+                                      "null",
+                                      "string"
+                                    ]
+                                  },
+                                  {
+                                    "default": null,
+                                    "name": "port",
+                                    "type": [
+                                      "null",
+                                      "long"
+                                    ]
+                                  }
+                                ],
+                                "name": "NetworkEndpoint",
+                                "namespace": "io.cyclosec.contracts",
+                                "type": "record"
+                              }
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "destination",
+                            "type": [
+                              "null",
+                              "NetworkEndpoint"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "transport_protocol",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "application_protocol",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "direction",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "bytes_sent",
+                            "type": [
+                              "null",
+                              "long"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "bytes_received",
+                            "type": [
+                              "null",
+                              "long"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "dns",
+                            "type": [
+                              "null",
+                              {
+                                "fields": [
+                                  {
+                                    "default": null,
+                                    "name": "question_name",
+                                    "type": [
+                                      "null",
+                                      "string"
+                                    ]
+                                  }
+                                ],
+                                "name": "DNSFacts",
+                                "namespace": "io.cyclosec.contracts",
+                                "type": "record"
+                              }
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "http",
+                            "type": [
+                              "null",
+                              {
+                                "fields": [
+                                  {
+                                    "default": null,
+                                    "name": "host",
+                                    "type": [
+                                      "null",
+                                      "string"
+                                    ]
+                                  }
+                                ],
+                                "name": "HTTPFacts",
+                                "namespace": "io.cyclosec.contracts",
+                                "type": "record"
+                              }
+                            ]
+                          }
+                        ],
+                        "name": "Network",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "cloud",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "provider",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "account_id",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "region",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "resource",
+                            "type": [
+                              "null",
+                              {
+                                "fields": [
+                                  {
+                                    "default": null,
+                                    "name": "id",
+                                    "type": [
+                                      "null",
+                                      "string"
+                                    ]
+                                  },
+                                  {
+                                    "default": null,
+                                    "name": "name",
+                                    "type": [
+                                      "null",
+                                      "string"
+                                    ]
+                                  },
+                                  {
+                                    "default": null,
+                                    "name": "type",
+                                    "type": [
+                                      "null",
+                                      "string"
+                                    ]
+                                  }
+                                ],
+                                "name": "CloudResource",
+                                "namespace": "io.cyclosec.contracts",
+                                "type": "record"
+                              }
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "iam_principal",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        ],
+                        "name": "Cloud",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "registry",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "key",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "value_name",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "value_data",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "action",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        ],
+                        "name": "Registry",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "memory",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "region",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "size_bytes",
+                            "type": [
+                              "null",
+                              "long"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "protection",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "operation",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        ],
+                        "name": "Memory",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "device",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "id",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "name",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "type",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "action",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        ],
+                        "name": "Device",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "labels",
+                    "type": [
+                      "null",
+                      {
+                        "type": "map",
+                        "values": "string"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "extensions",
+                    "type": [
+                      "null",
+                      {
+                        "logicalType": "json",
+                        "type": "string"
+                      }
+                    ]
+                  }
+                ],
+                "name": "BusinessEvent",
+                "namespace": "io.cyclosec.contracts",
+                "type": "record"
+              }
+            },
+            {
+              "name": "pipeline",
+              "type": {
+                "fields": [
+                  {
+                    "name": "contract",
+                    "type": {
+                      "fields": [
+                        {
+                          "name": "name",
+                          "type": "string"
+                        },
+                        {
+                          "name": "version",
+                          "type": "string"
+                        }
+                      ],
+                      "name": "ContractMetadata",
+                      "namespace": "io.cyclosec.contracts",
+                      "type": "record"
+                    }
+                  },
+                  {
+                    "name": "stage",
+                    "type": "string"
+                  },
+                  {
+                    "name": "trace_id",
+                    "type": "string"
+                  },
+                  {
+                    "default": null,
+                    "name": "root_event_id",
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "parent_event_ids",
+                    "type": [
+                      "null",
+                      {
+                        "items": "string",
+                        "type": "array"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "deduplication_key",
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "processing",
+                    "type": [
+                      "null",
+                      {
+                        "items": {
+                          "fields": [
+                            {
+                              "name": "stage",
+                              "type": "string"
+                            },
+                            {
+                              "name": "service",
+                              "type": {
+                                "fields": [
+                                  {
+                                    "name": "name",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "name": "version",
+                                    "type": "string"
+                                  }
+                                ],
+                                "name": "ServiceMetadata",
+                                "namespace": "io.cyclosec.contracts",
+                                "type": "record"
+                              }
+                            },
+                            {
+                              "name": "processed_at",
+                              "type": {
+                                "logicalType": "iso-8601-timestamp",
+                                "type": "string"
+                              }
+                            },
+                            {
+                              "name": "status",
+                              "type": "string"
+                            },
+                            {
+                              "default": null,
+                              "name": "warnings",
+                              "type": [
+                                "null",
+                                {
+                                  "items": "string",
+                                  "type": "array"
+                                }
+                              ]
+                            }
+                          ],
+                          "name": "ProcessingRecord",
+                          "namespace": "io.cyclosec.contracts",
+                          "type": "record"
+                        },
+                        "type": "array"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "dropped_fields",
+                    "type": [
+                      "null",
+                      {
+                        "items": {
+                          "fields": [
+                            {
+                              "name": "path",
+                              "type": "string"
+                            },
+                            {
+                              "name": "reason",
+                              "type": "string"
+                            }
+                          ],
+                          "name": "DroppedField",
+                          "namespace": "io.cyclosec.contracts",
+                          "type": "record"
+                        },
+                        "type": "array"
+                      }
+                    ]
+                  }
+                ],
+                "name": "PipelineMetadata",
+                "namespace": "io.cyclosec.contracts",
+                "type": "record"
+              }
+            },
+            {
+              "name": "enrichment",
+              "type": {
+                "fields": [
+                  {
+                    "default": null,
+                    "name": "geo",
+                    "type": [
+                      "null",
+                      {
+                        "items": {
+                          "fields": [
+                            {
+                              "name": "entity_ref",
+                              "type": "string"
+                            },
+                            {
+                              "name": "ip",
+                              "type": "string"
+                            },
+                            {
+                              "default": null,
+                              "name": "country",
+                              "type": [
+                                "null",
+                                "string"
+                              ]
+                            },
+                            {
+                              "default": null,
+                              "name": "region",
+                              "type": [
+                                "null",
+                                "string"
+                              ]
+                            },
+                            {
+                              "default": null,
+                              "name": "city",
+                              "type": [
+                                "null",
+                                "string"
+                              ]
+                            },
+                            {
+                              "default": null,
+                              "name": "latitude",
+                              "type": [
+                                "null",
+                                "double"
+                              ]
+                            },
+                            {
+                              "default": null,
+                              "name": "longitude",
+                              "type": [
+                                "null",
+                                "double"
+                              ]
+                            },
+                            {
+                              "default": null,
+                              "name": "confidence",
+                              "type": [
+                                "null",
+                                "double"
+                              ]
+                            }
+                          ],
+                          "name": "GeoEnrichment",
+                          "namespace": "io.cyclosec.contracts",
+                          "type": "record"
+                        },
+                        "type": "array"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "network",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "asn",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "reputation",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "seen_before",
+                            "type": [
+                              "null",
+                              "boolean"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "trust_boundary_crossed",
+                            "type": [
+                              "null",
+                              "boolean"
+                            ]
+                          }
+                        ],
+                        "name": "NetworkEnrichment",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "file",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "entropy",
+                            "type": [
+                              "null",
+                              "double"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "signed",
+                            "type": [
+                              "null",
+                              "boolean"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "signer",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "reputation",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        ],
+                        "name": "FileEnrichment",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "asset",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "actor_risk_score",
+                            "type": [
+                              "null",
+                              "double"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "target_sensitivity",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "class",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "criticality",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "last_seen",
+                            "type": [
+                              "null",
+                              {
+                                "logicalType": "iso-8601-timestamp",
+                                "type": "string"
+                              }
+                            ]
+                          }
+                        ],
+                        "name": "AssetEnrichment",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "threat",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "mitre",
+                            "type": [
+                              "null",
+                              {
+                                "items": {
+                                  "fields": [
+                                    {
+                                      "name": "framework",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "name": "framework_version",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "default": null,
+                                      "name": "matrix",
+                                      "type": [
+                                        "null",
+                                        "string"
+                                      ]
+                                    },
+                                    {
+                                      "name": "tactic",
+                                      "type": {
+                                        "fields": [
+                                          {
+                                            "name": "id",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "default": null,
+                                            "name": "name",
+                                            "type": [
+                                              "null",
+                                              "string"
+                                            ]
+                                          }
+                                        ],
+                                        "name": "MITREItem",
+                                        "namespace": "io.cyclosec.contracts",
+                                        "type": "record"
+                                      }
+                                    },
+                                    {
+                                      "name": "technique",
+                                      "type": "MITREItem"
+                                    },
+                                    {
+                                      "default": null,
+                                      "name": "confidence",
+                                      "type": [
+                                        "null",
+                                        "double"
+                                      ]
+                                    }
+                                  ],
+                                  "name": "MITREMapping",
+                                  "namespace": "io.cyclosec.contracts",
+                                  "type": "record"
+                                },
+                                "type": "array"
+                              }
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "indicators",
+                            "type": [
+                              "null",
+                              {
+                                "items": {
+                                  "fields": [
+                                    {
+                                      "name": "type",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "name": "value",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "default": null,
+                                      "name": "reputation",
+                                      "type": [
+                                        "null",
+                                        "string"
+                                      ]
+                                    },
+                                    {
+                                      "default": null,
+                                      "name": "confidence",
+                                      "type": [
+                                        "null",
+                                        "double"
+                                      ]
+                                    }
+                                  ],
+                                  "name": "ThreatIndicator",
+                                  "namespace": "io.cyclosec.contracts",
+                                  "type": "record"
+                                },
+                                "type": "array"
+                              }
+                            ]
+                          }
+                        ],
+                        "name": "ThreatEnrichment",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "behavior",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "category",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "subcategory",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "action",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "tags",
+                            "type": [
+                              "null",
+                              {
+                                "items": "string",
+                                "type": "array"
+                              }
+                            ]
+                          }
+                        ],
+                        "name": "BehaviorEnrichment",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "risk",
+                    "type": [
+                      "null",
+                      {
+                        "fields": [
+                          {
+                            "default": null,
+                            "name": "score",
+                            "type": [
+                              "null",
+                              "double"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "level",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          {
+                            "default": null,
+                            "name": "factors",
+                            "type": [
+                              "null",
+                              {
+                                "items": {
+                                  "fields": [
+                                    {
+                                      "name": "name",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "name": "contribution",
+                                      "type": "double"
+                                    }
+                                  ],
+                                  "name": "RiskFactor",
+                                  "namespace": "io.cyclosec.contracts",
+                                  "type": "record"
+                                },
+                                "type": "array"
+                              }
+                            ]
+                          }
+                        ],
+                        "name": "RiskEnrichment",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      }
+                    ]
+                  },
+                  {
+                    "default": null,
+                    "name": "runs",
+                    "type": [
+                      "null",
+                      {
+                        "items": {
+                          "fields": [
+                            {
+                              "name": "id",
+                              "type": "string"
+                            },
+                            {
+                              "name": "type",
+                              "type": "string"
+                            },
+                            {
+                              "name": "provider",
+                              "type": "string"
+                            },
+                            {
+                              "name": "version",
+                              "type": "string"
+                            },
+                            {
+                              "name": "enriched_at",
+                              "type": {
+                                "logicalType": "iso-8601-timestamp",
+                                "type": "string"
+                              }
+                            },
+                            {
+                              "name": "status",
+                              "type": "string"
+                            }
+                          ],
+                          "name": "EnrichmentRun",
+                          "namespace": "io.cyclosec.contracts",
+                          "type": "record"
+                        },
+                        "type": "array"
+                      }
+                    ]
+                  }
+                ],
+                "name": "EnrichmentMetadata",
+                "namespace": "io.cyclosec.contracts",
+                "type": "record"
+              }
+            },
+            {
+              "name": "validation",
+              "type": {
+                "fields": [
+                  {
+                    "name": "status",
+                    "type": {
+                      "name": "ValidationStatus",
+                      "namespace": "io.cyclosec.contracts",
+                      "symbols": [
+                        "valid",
+                        "valid_with_warnings",
+                        "invalid"
+                      ],
+                      "type": "enum"
+                    }
+                  },
+                  {
+                    "name": "profile",
+                    "type": {
+                      "type": "string",
+                      "x-cyclosec-allowed-values": [
+                        "agent-v2",
+                        "ingress-v2",
+                        "parsed-v2",
+                        "enriched-v2"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "validated_at",
+                    "type": {
+                      "logicalType": "iso-8601-timestamp",
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "name": "validator",
+                    "type": {
+                      "fields": [
+                        {
+                          "name": "name",
+                          "type": "string"
+                        },
+                        {
+                          "name": "version",
+                          "type": "string"
+                        }
+                      ],
+                      "name": "ValidatorMetadata",
+                      "namespace": "io.cyclosec.contracts",
+                      "type": "record"
+                    }
+                  },
+                  {
+                    "name": "schema",
+                    "type": {
+                      "fields": [
+                        {
+                          "name": "name",
+                          "type": "string"
+                        },
+                        {
+                          "name": "version",
+                          "type": "string"
+                        },
+                        {
+                          "name": "fingerprint",
+                          "type": "string"
+                        }
+                      ],
+                      "name": "SchemaMetadata",
+                      "namespace": "io.cyclosec.contracts",
+                      "type": "record"
+                    }
+                  },
+                  {
+                    "name": "issues",
+                    "type": {
+                      "items": {
+                        "fields": [
+                          {
+                            "name": "code",
+                            "type": "string"
+                          },
+                          {
+                            "name": "path",
+                            "type": "string"
+                          },
+                          {
+                            "name": "severity",
+                            "type": {
+                              "name": "ValidationIssueSeverity",
+                              "namespace": "io.cyclosec.contracts",
+                              "symbols": [
+                                "warning",
+                                "error"
+                              ],
+                              "type": "enum"
+                            }
+                          },
+                          {
+                            "default": null,
+                            "name": "message",
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        ],
+                        "name": "ValidationIssue",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  {
+                    "name": "warnings",
+                    "type": {
+                      "items": "string",
+                      "type": "array"
+                    }
+                  },
+                  {
+                    "name": "normalizations",
+                    "type": {
+                      "items": {
+                        "fields": [
+                          {
+                            "name": "path",
+                            "type": "string"
+                          },
+                          {
+                            "name": "rule",
+                            "type": "string"
+                          }
+                        ],
+                        "name": "NormalizationRecord",
+                        "namespace": "io.cyclosec.contracts",
+                        "type": "record"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  {
+                    "name": "canonical_hash",
+                    "type": "string"
+                  }
+                ],
+                "name": "ValidationMetadata",
+                "namespace": "io.cyclosec.contracts",
+                "type": "record"
+              }
+            }
+          ],
+          "name": "UnifiedEventV2",
+          "namespace": "io.cyclosec.contracts",
+          "type": "record"
+        },
+        "type": "array"
+      }
+    }
+  ],
+  "name": "IngestBatchV2",
+  "namespace": "io.cyclosec.contracts",
+  "type": "record"
+}

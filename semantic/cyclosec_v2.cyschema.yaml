@@ -1,9 +1,9 @@
 {
   "contract": "CycloSecV2",
-  "version": "2.0.0",
-  "bundle_version": "2.0.0",
-  "taxonomy_version": "2.0.0",
-  "generator_version": "0.1.0",
+  "version": "2.1.0",
+  "bundle_version": "2.1.0",
+  "taxonomy_version": "2.1.0",
+  "generator_version": "0.2.0",
   "package": "schema",
   "normative_sources": [
     "../../contracts/unified_event_v2.md",
@@ -13,7 +13,11 @@
     "../../contracts/validation_architecture.md",
     "../../contracts/taxonomy.md",
     "../../contracts/ownership_matrix.md",
-    "../../contracts/schema_versioning.md"
+    "../../contracts/schema_versioning.md",
+    "../../contracts/unified_event_v2_1_rfc.md",
+    "../../contracts/detection_finding_v1.md",
+    "../../contracts/dead_letter_record_v1.md",
+    "../../contracts/ade_runtime_v1.md"
   ],
   "scalars": [
     {"name":"UUID","base":"string"},
@@ -71,6 +75,8 @@
     {"name":"IngressProtocol","closed":false,"values":[["IngressProtocolHTTPS","https"],["IngressProtocolMTLSHTTPS","mtls_https"],["IngressProtocolReplay","replay"],["IngressProtocolImport","import"]]},
     {"name":"AuthenticationMethod","closed":false,"values":[["AuthenticationMethodAPIKey","api_key"],["AuthenticationMethodMTLS","mtls"],["AuthenticationMethodAPIKeyMTLS","api_key_mtls"],["AuthenticationMethodServiceIdentity","service_identity"]]},
     {"name":"OriginalEncoding","closed":false,"values":[["OriginalEncodingUTF8","utf-8"],["OriginalEncodingBase64","base64"]]}
+    ,{"name":"AuthenticationProtocol","closed":false,"values":[["AuthenticationProtocolPassword","password"],["AuthenticationProtocolNTLM","ntlm"],["AuthenticationProtocolKerberos","kerberos"],["AuthenticationProtocolLDAP","ldap"],["AuthenticationProtocolSAML","saml"],["AuthenticationProtocolOAuth","oauth"],["AuthenticationProtocolOIDC","oidc"],["AuthenticationProtocolCertificate","certificate"],["AuthenticationProtocolWebAuthn","webauthn"],["AuthenticationProtocolUnknown","unknown"]]}
+    ,{"name":"FindingSeverity","closed":true,"values":[["FindingSeverityLow","low"],["FindingSeverityMedium","medium"],["FindingSeverityHigh","high"],["FindingSeverityCritical","critical"]]}
   ],
   "types": [
     {"name":"UnifiedEventV2","fields":[["Transport","TransportMetadata","transport",false],["Event","BusinessEvent","event",false],["Pipeline","PipelineMetadata","pipeline",false],["Enrichment","EnrichmentMetadata","enrichment",false],["Validation","ValidationMetadata","validation",false]]},
@@ -80,20 +86,24 @@
     {"name":"EventBatch","fields":[["ID","UUID","id",true],["Index","int","index",true],["Count","int","count",true],["SentAt","time","sent_at",true]]},
     {"name":"IngressMetadata","fields":[["PeerIP","IPAddress","peer_ip",true],["Protocol","IngressProtocol","protocol",true]]},
     {"name":"AuthMetadata","fields":[["Method","AuthenticationMethod","method",true],["PrincipalID","string","principal_id",true],["KeyID","string","key_id",true]]},
-    {"name":"BusinessEvent","fields":[["ID","UUID","id",false],["SourceID","string","source_id",true],["Kind","EventKind","kind",false],["OccurredAt","time","occurred_at",false],["ObservedAt","time","observed_at",true],["Domain","EventDomain","domain",true],["Type","string","type",true],["Category","EventCategory","category",true],["Action","EventAction","action",true],["Outcome","EventOutcome","outcome",true],["Severity","SourceSeverity","severity",true],["Message","string","message",true],["Original","OriginalEvidence","original",false],["Log","EventLog","log",true],["Source","EventSource","source",true],["Actor","Actor","actor",true],["Target","Target","target",true],["Observer","Observer","observer",true],["Process","Process","process",true],["File","File","file",true],["Network","Network","network",true],["Cloud","Cloud","cloud",true],["Registry","Registry","registry",true],["Memory","Memory","memory",true],["Device","Device","device",true],["Labels","map_string","labels",true],["Extensions","map_any","extensions",true]]},
+    {"name":"BusinessEvent","fields":[["ID","UUID","id",false],["SourceID","string","source_id",true],["Kind","EventKind","kind",false],["OccurredAt","time","occurred_at",false],["ObservedAt","time","observed_at",true],["Domain","EventDomain","domain",true],["Type","string","type",true],["Category","EventCategory","category",true],["Action","EventAction","action",true],["Outcome","EventOutcome","outcome",true],["Severity","SourceSeverity","severity",true],["Message","string","message",true],["Original","OriginalEvidence","original",false],["Log","EventLog","log",true],["Source","EventSource","source",true],["Actor","Actor","actor",true],["Target","Target","target",true],["Observer","Observer","observer",true],["Authentication","AuthenticationFacts","authentication",true],["Process","Process","process",true],["File","File","file",true],["Network","Network","network",true],["Cloud","Cloud","cloud",true],["Registry","Registry","registry",true],["Memory","Memory","memory",true],["Device","Device","device",true],["Labels","map_string","labels",true],["Extensions","map_any","extensions",true]]},
     {"name":"OriginalEvidence","fields":[["ContentType","MediaType","content_type",false],["Encoding","OriginalEncoding","encoding",false],["Payload","string","payload",false],["Truncated","bool","truncated",false]]},
     {"name":"EventLog","fields":[["Facility","string","facility",true]]},
     {"name":"EventSource","fields":[["Name","string","name",true],["Vendor","string","vendor",true],["Product","string","product",true],["Version","string","version",true]]},
     {"name":"Actor","fields":[["ID","string","id",true],["Name","string","name",true],["Type","EntityType","type",true],["Privilege","Privilege","privilege",true],["Domain","string","domain",true],["Email","string","email",true]]},
     {"name":"Target","fields":[["ID","string","id",true],["Name","string","name",true],["Type","EntityType","type",true]]},
     {"name":"Observer","fields":[["ID","string","id",true],["Hostname","string","hostname",true],["FQDN","string","fqdn",true],["OS","string","os",true],["IP","IPAddress","ip",true],["MAC","MACAddress","mac",true],["Interface","string","interface",true]]},
-    {"name":"Process","fields":[["PID","int64","pid",true],["Name","string","name",true],["Executable","string","executable",true],["CommandLine","string","command_line",true],["Hash","Hash","hash",true],["Parent","ParentProcess","parent",true]]},
+    {"name":"AuthenticationFacts","fields":[["LogonType","string","logon_type",true],["Method","AuthenticationProtocol","method",true],["MFAUsed","bool","mfa_used",true]]},
+    {"name":"Process","fields":[["PID","int64","pid",true],["Name","string","name",true],["Executable","string","executable",true],["CommandLine","string","command_line",true],["Hash","Hash","hash",true],["Parent","ParentProcess","parent",true],["Resource","ProcessResource","resource",true]]},
+    {"name":"ProcessResource","fields":[["CPUPercent","float64","cpu_percent",true],["MemoryBytes","int64","memory_bytes",true]]},
     {"name":"ParentProcess","fields":[["PID","int64","pid",true],["Name","string","name",true]]},
     {"name":"Hash","fields":[["Algorithm","string","algorithm",true],["Value","string","value",true]]},
-    {"name":"File","fields":[["Path","string","path",true],["Name","string","name",true],["Action","FileAction","action",true],["Hashes","FileHash[]","hashes",true]]},
+    {"name":"File","fields":[["Path","string","path",true],["Name","string","name",true],["Action","FileAction","action",true],["SizeBytes","int64","size_bytes",true],["Hashes","FileHash[]","hashes",true]]},
     {"name":"FileHash","fields":[["Algorithm","string","algorithm",false],["Value","string","value",false]]},
-    {"name":"Network","fields":[["Source","NetworkEndpoint","source",true],["Destination","NetworkEndpoint","destination",true],["TransportProtocol","TransportProtocol","transport_protocol",true],["ApplicationProtocol","ApplicationProtocol","application_protocol",true],["Direction","NetworkDirection","direction",true],["BytesSent","int64","bytes_sent",true],["BytesReceived","int64","bytes_received",true]]},
+    {"name":"Network","fields":[["Source","NetworkEndpoint","source",true],["Destination","NetworkEndpoint","destination",true],["TransportProtocol","TransportProtocol","transport_protocol",true],["ApplicationProtocol","ApplicationProtocol","application_protocol",true],["Direction","NetworkDirection","direction",true],["BytesSent","int64","bytes_sent",true],["BytesReceived","int64","bytes_received",true],["DNS","DNSFacts","dns",true],["HTTP","HTTPFacts","http",true]]},
     {"name":"NetworkEndpoint","fields":[["IP","IPAddress","ip",true],["Port","int","port",true]]},
+    {"name":"DNSFacts","fields":[["QuestionName","string","question_name",true]]},
+    {"name":"HTTPFacts","fields":[["Host","string","host",true]]},
     {"name":"Cloud","fields":[["Provider","string","provider",true],["AccountID","string","account_id",true],["Region","string","region",true],["Resource","CloudResource","resource",true],["IAMPrincipal","string","iam_principal",true]]},
     {"name":"CloudResource","fields":[["ID","string","id",true],["Name","string","name",true],["Type","string","type",true]]},
     {"name":"Registry","fields":[["Key","string","key",true],["ValueName","string","value_name",true],["ValueData","string","value_data",true],["Action","EventAction","action",true]]},
@@ -139,5 +149,15 @@
     {"name":"ValidationNormalizationRecord","fields":[["Path","string","path",false],["Rule","string","rule",false],["SourcePath","string","source_path",true],["BeforeDigest","SHA256Digest","before_digest",true],["AfterDigest","SHA256Digest","after_digest",true]]},
     {"name":"ArtifactMetadata","fields":[["ContractName","string","contract_name",false],["ContractVersion","SemanticVersion","contract_version",false],["BundleVersion","SemanticVersion","bundle_version",false],["TaxonomyVersion","SemanticVersion","taxonomy_version",false],["GeneratorVersion","SemanticVersion","generator_version",false],["IDLFingerprint","SHA256Digest","idl_fingerprint",false]]},
     {"name":"ValidationSummary","fields":[["Status","ValidationResultStatus","status",false],["Profile","ValidationProfile","profile",false],["Boundary","ValidationBoundary","boundary",false],["ErrorCount","int","error_count",false],["WarningCount","int","warning_count",false],["Duration","duration","duration",false],["IssueLimitReached","bool","issue_limit_reached",false]]}
+    ,{"name":"EventReference","fields":[["TenantID","TenantID","tenant_id",false],["EventID","UUID","event_id",false],["TraceID","TraceID","trace_id",false],["RootEventID","UUID","root_event_id",false],["OccurredAt","time","occurred_at",false],["Schema","ContractMetadata","schema",false]]}
+    ,{"name":"FindingEntities","fields":[["UserID","string","user_id",true],["EndpointID","string","endpoint_id",true],["Hostname","string","hostname",true],["ProcessName","string","process_name",true],["DestinationIP","IPAddress","destination_ip",true],["DestinationPort","int","destination_port",true]]}
+    ,{"name":"IOCDetail","fields":[["Type","IndicatorType","type",false],["Value","string","value",false],["Source","string","source",false],["Confidence","float64","confidence",false]]}
+    ,{"name":"IOCResult","fields":[["Matched","bool","matched",false],["Details","IOCDetail[]","details",false]]}
+    ,{"name":"DetectorIdentity","fields":[["Name","string","name",false],["ServiceVersion","string","service_version",false],["ModelVersion","string","model_version",false]]}
+    ,{"name":"DetectionFindingV1","fields":[["ArtifactType","string","artifact_type",false],["SchemaVersion","SemanticVersion","schema_version",false],["FindingID","UUID","finding_id",false],["TenantID","TenantID","tenant_id",false],["EventRef","EventReference","event_ref",false],["EventType","string","event_type",false],["Entities","FindingEntities","entities",false],["DetectedAt","time","detected_at",false],["AnomalyScore","float64","anomaly_score",false],["Confidence","float64","confidence",false],["Severity","FindingSeverity","severity",false],["Explanation","string","explanation",false],["ContributingDimensions","string[]","contributing_dimensions",false],["DimensionScores","map_float","dimension_scores",false],["IOC","IOCResult","ioc",false],["DriftScore","float64","drift_score",false],["TrustScore","int","trust_score",false],["BaselineSnapshot","map_any","baseline_snapshot",false],["ScoreBreakdown","map_float","score_breakdown",false],["Detector","DetectorIdentity","detector",false]]}
+    ,{"name":"DeadLetterSource","fields":[["Topic","string","topic",false],["Partition","int","partition",false],["Offset","int64","offset",false],["ConsumerGroup","string","consumer_group",false],["RecordTimestamp","time","record_timestamp",true]]}
+    ,{"name":"DeadLetterSchema","fields":[["SchemaID","string","schema_id",true],["Version","SemanticVersion","version",true],["Fingerprint","SHA256Digest","fingerprint",true]]}
+    ,{"name":"DeadLetterIssue","fields":[["Code","IssueCode","code",false],["Path","string","path",false],["Severity","ValidationIssueSeverity","severity",false],["Message","string","message",true]]}
+    ,{"name":"DeadLetterRecordV1","fields":[["ArtifactType","string","artifact_type",false],["SchemaVersion","SemanticVersion","schema_version",false],["DeadLetterID","UUID","dead_letter_id",false],["FailedAt","time","failed_at",false],["Service","ServiceMetadata","service",false],["Boundary","string","boundary",false],["FailedLayer","ValidationLayer","failed_layer",false],["Retryability","Retryability","retryability",false],["Disposition","Disposition","disposition",false],["AttemptCount","int","attempt_count",false],["ReplayEligible","bool","replay_eligible",false],["Source","DeadLetterSource","source",false],["Schema","DeadLetterSchema","schema",false],["Validation","DeadLetterIssue[]","validation",false],["PayloadDigest","SHA256Digest","payload_digest",false],["PayloadReference","string","payload_reference",true],["TenantID","TenantID","tenant_id",true],["EventID","UUID","event_id",true],["TraceID","TraceID","trace_id",true],["IngestionID","UUID","ingestion_id",true]]}
   ]
 }

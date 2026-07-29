@@ -1,0 +1,99 @@
+{
+  "enrichment": {},
+  "event": {
+    "action": "start",
+    "actor": {
+      "id": "user-conformance",
+      "name": "conformance-user"
+    },
+    "authentication": {
+      "logon_type": "interactive",
+      "method": "password",
+      "mfa_used": true
+    },
+    "category": "process",
+    "domain": "endpoint",
+    "file": {
+      "path": "/tmp/conformance",
+      "size_bytes": 128
+    },
+    "id": "018f5e5c-1f5f-7000-8000-000000000002",
+    "kind": "event",
+    "network": {
+      "bytes_sent": 100,
+      "destination": {
+        "ip": "203.0.113.10",
+        "port": 443
+      },
+      "dns": {
+        "question_name": "example.test"
+      },
+      "http": {
+        "host": "example.test"
+      }
+    },
+    "observer": {
+      "hostname": "host-conformance",
+      "id": "endpoint-conformance"
+    },
+    "occurred_at": "2026-01-01T00:00:00Z",
+    "original": {
+      "content_type": "application/json",
+      "encoding": "utf-8",
+      "payload": "e30=",
+      "truncated": false
+    },
+    "outcome": "success",
+    "process": {
+      "name": "conformance.exe",
+      "resource": {
+        "cpu_percent": 5.5,
+        "memory_bytes": 4096
+      }
+    },
+    "type": "process_execution"
+  },
+  "pipeline": {
+    "contract": {
+      "name": "UnifiedEvent",
+      "version": "2.1.0"
+    },
+    "processing": [
+      {
+        "processed_at": "2026-01-01T00:00:01Z",
+        "service": {
+          "name": "cyclosec-parsing-engine-v2",
+          "version": "2.1.0"
+        },
+        "stage": "parsed",
+        "status": "success"
+      }
+    ],
+    "root_event_id": "018f5e5c-1f5f-7000-8000-000000000002",
+    "stage": "parsed",
+    "trace_id": "018f5e5c-1f5f-7000-8000-000000000003"
+  },
+  "transport": {
+    "ingestion_id": "018f5e5c-1f5f-7000-8000-000000000001",
+    "tenant_id": "tenant-conformance"
+  },
+  "unexpected_root": true,
+  "validation": {
+    "canonical_hash": "dbeb33162a50b60f69fad30450b00a7603153db215b3cca1fda28a5397000ca0",
+    "issues": [],
+    "normalizations": [],
+    "profile": "parsed-v2",
+    "schema": {
+      "fingerprint": "6fa00b71291739bba3846c3d0a1ad018e8869d7a3e795f26ada1a8e176b751ea",
+      "name": "UnifiedEvent",
+      "version": "2.1.0"
+    },
+    "status": "valid",
+    "validated_at": "2026-01-01T00:00:01Z",
+    "validator": {
+      "name": "cyclosec-parsing-engine-v2",
+      "version": "2.1.0"
+    },
+    "warnings": []
+  }
+}

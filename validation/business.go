@@ -60,6 +60,9 @@ func validateTaxonomies(event schema.UnifiedEventV2, provider TaxonomyProvider, 
 	if event.Event.File != nil && event.Event.File.Action != nil {
 		check("event.file.action", "FileAction", string(*event.Event.File.Action), CodeTaxonomyInvalid)
 	}
+	if event.Event.Authentication != nil && event.Event.Authentication.Method != nil {
+		check("event.authentication.method", "AuthenticationProtocol", string(*event.Event.Authentication.Method), CodeTaxonomyInvalid)
+	}
 	if event.Event.Network != nil {
 		if event.Event.Network.TransportProtocol != nil {
 			check("event.network.transport_protocol", "TransportProtocol", string(*event.Event.Network.TransportProtocol), CodeProtocolInvalid)
@@ -109,6 +112,18 @@ func validateRanges(event schema.UnifiedEventV2) []issue {
 	}
 	if event.Event.Memory != nil && event.Event.Memory.SizeBytes != nil && *event.Event.Memory.SizeBytes < 0 {
 		issues = append(issues, problem(CodeRangeInvalid, schema.ValidationLayerBusiness, "event.memory.size_bytes", "must be nonnegative", "numeric.nonnegative"))
+	}
+	if event.Event.File != nil && event.Event.File.SizeBytes != nil && *event.Event.File.SizeBytes < 0 {
+		issues = append(issues, problem(CodeRangeInvalid, schema.ValidationLayerBusiness, "event.file.size_bytes", "must be nonnegative", "numeric.nonnegative"))
+	}
+	if event.Event.Process != nil && event.Event.Process.Resource != nil {
+		resource := event.Event.Process.Resource
+		if resource.CPUPercent != nil && (*resource.CPUPercent < 0 || *resource.CPUPercent > 100) {
+			issues = append(issues, problem(CodeRangeInvalid, schema.ValidationLayerBusiness, "event.process.resource.cpu_percent", "must be in 0..100", "numeric.percent"))
+		}
+		if resource.MemoryBytes != nil && *resource.MemoryBytes < 0 {
+			issues = append(issues, problem(CodeRangeInvalid, schema.ValidationLayerBusiness, "event.process.resource.memory_bytes", "must be nonnegative", "numeric.nonnegative"))
+		}
 	}
 	return issues
 }

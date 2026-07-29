@@ -1,12 +1,12 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "immutable_prefixes": [
     "transport.tenant_id", "transport.ingestion_id", "transport.received_at", "transport.source", "transport.agent", "transport.batch", "transport.ingress", "transport.auth",
     "event.id", "event.source_id", "event.kind", "event.occurred_at", "event.observed_at", "event.severity", "event.message", "event.original", "event.log", "event.source", "event.observer",
     "pipeline.trace_id", "pipeline.root_event_id", "pipeline.parent_event_ids", "pipeline.deduplication_key"
   ],
   "single_write_prefixes": [
-    "event.domain", "event.type", "event.category", "event.action", "event.outcome", "event.actor", "event.target", "event.process", "event.file", "event.network", "event.cloud", "event.registry", "event.memory", "event.device", "event.labels", "event.extensions"
+    "event.domain", "event.type", "event.category", "event.action", "event.outcome", "event.actor", "event.target", "event.authentication", "event.process", "event.file", "event.network", "event.cloud", "event.registry", "event.memory", "event.device", "event.labels", "event.extensions"
   ],
   "append_only_prefixes": ["pipeline.processing", "pipeline.dropped_fields", "enrichment.runs"],
   "snapshot_prefixes": ["enrichment.geo", "enrichment.network", "enrichment.file", "enrichment.asset", "enrichment.threat", "enrichment.behavior", "enrichment.risk", "validation"]

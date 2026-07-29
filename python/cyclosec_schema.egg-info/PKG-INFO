@@ -1,0 +1,9 @@
+Metadata-Version: 2.4
+Name: cyclosec-schema
+Version: 2.1.0
+Summary: Generated CycloSec semantic contracts and validation helpers
+Requires-Python: >=3.11
+Requires-Dist: pydantic<3.0,>=2.7
+Provides-Extra: test
+Requires-Dist: pytest<9,>=8; extra == "test"
+Requires-Dist: fastavro<2,>=1.9; extra == "test"

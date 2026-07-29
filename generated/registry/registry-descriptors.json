@@ -1,0 +1,151 @@
+{
+  "bundle_version": "2.1.0",
+  "generator_version": "0.2.0",
+  "idl_fingerprint": "3498b511686d152ad4a0054343faa31f4f0c14ce3fb35b244edb21084ef81eb7",
+  "registrations": [
+    {
+      "artifact_fingerprint": "d97b6e3a49bc14a89a5cef3dea4a2a69a5be36591ba047b0b2edf8e6581d24d8",
+      "artifact_path": "generated/json-schema/dead_letter_record_v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE",
+      "content_type": "application/json",
+      "contract_name": "DeadLetterRecord",
+      "contract_version": "1.0.0",
+      "format": "JSON",
+      "metadata": {
+        "artifact.fingerprint": "d97b6e3a49bc14a89a5cef3dea4a2a69a5be36591ba047b0b2edf8e6581d24d8",
+        "content-type": "application/json",
+        "contract.name": "DeadLetterRecord",
+        "contract.version": "1.0.0",
+        "idl.fingerprint": "3498b511686d152ad4a0054343faa31f4f0c14ce3fb35b244edb21084ef81eb7",
+        "subject": "cyclosec.dead-letter-v1"
+      },
+      "subject": "cyclosec.dead-letter-v1"
+    },
+    {
+      "artifact_fingerprint": "c60d4b67ed7fc971a9e7cac9c3dfd0d341ad45eee8bd9ba8beb65f0bc3a51182",
+      "artifact_path": "generated/avro/dead_letter_record_v1.avsc",
+      "compatibility": "BACKWARD_TRANSITIVE",
+      "content_type": "application/avro",
+      "contract_name": "DeadLetterRecord",
+      "contract_version": "1.0.0",
+      "format": "AVRO",
+      "metadata": {
+        "artifact.fingerprint": "c60d4b67ed7fc971a9e7cac9c3dfd0d341ad45eee8bd9ba8beb65f0bc3a51182",
+        "content-type": "application/avro",
+        "contract.name": "DeadLetterRecord",
+        "contract.version": "1.0.0",
+        "idl.fingerprint": "3498b511686d152ad4a0054343faa31f4f0c14ce3fb35b244edb21084ef81eb7",
+        "subject": "cyclosec.dead-letter-v1"
+      },
+      "subject": "cyclosec.dead-letter-v1"
+    },
+    {
+      "artifact_fingerprint": "21e3c8743eae217b1ba2e3fd5c1540fbd0ef9c20cfc01e1e7189ccb5c6257c8a",
+      "artifact_path": "generated/json-schema/detection_finding_v1.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE",
+      "content_type": "application/json",
+      "contract_name": "DetectionFinding",
+      "contract_version": "1.0.0",
+      "format": "JSON",
+      "metadata": {
+        "artifact.fingerprint": "21e3c8743eae217b1ba2e3fd5c1540fbd0ef9c20cfc01e1e7189ccb5c6257c8a",
+        "content-type": "application/json",
+        "contract.name": "DetectionFinding",
+        "contract.version": "1.0.0",
+        "idl.fingerprint": "3498b511686d152ad4a0054343faa31f4f0c14ce3fb35b244edb21084ef81eb7",
+        "subject": "cyclosec.detection-finding-v1"
+      },
+      "subject": "cyclosec.detection-finding-v1"
+    },
+    {
+      "artifact_fingerprint": "af1343eab4c5417a30968c3e39b64fb2b772d082dfa129c964f0a67b1aa0c10c",
+      "artifact_path": "generated/avro/detection_finding_v1.avsc",
+      "compatibility": "BACKWARD_TRANSITIVE",
+      "content_type": "application/avro",
+      "contract_name": "DetectionFinding",
+      "contract_version": "1.0.0",
+      "format": "AVRO",
+      "metadata": {
+        "artifact.fingerprint": "af1343eab4c5417a30968c3e39b64fb2b772d082dfa129c964f0a67b1aa0c10c",
+        "content-type": "application/avro",
+        "contract.name": "DetectionFinding",
+        "contract.version": "1.0.0",
+        "idl.fingerprint": "3498b511686d152ad4a0054343faa31f4f0c14ce3fb35b244edb21084ef81eb7",
+        "subject": "cyclosec.detection-finding-v1"
+      },
+      "subject": "cyclosec.detection-finding-v1"
+    },
+    {
+      "artifact_fingerprint": "b69eff0e35e41a6aa23347c23494bd9e6a5203d95f3ed93475ff7e7146ed97cd",
+      "artifact_path": "generated/json-schema/ingest_batch_v2.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE",
+      "content_type": "application/json",
+      "contract_name": "IngestBatch",
+      "contract_version": "2.1.0",
+      "format": "JSON",
+      "metadata": {
+        "artifact.fingerprint": "b69eff0e35e41a6aa23347c23494bd9e6a5203d95f3ed93475ff7e7146ed97cd",
+        "content-type": "application/json",
+        "contract.name": "IngestBatch",
+        "contract.version": "2.1.0",
+        "idl.fingerprint": "3498b511686d152ad4a0054343faa31f4f0c14ce3fb35b244edb21084ef81eb7",
+        "subject": "cyclosec.ingest-batch-v2"
+      },
+      "subject": "cyclosec.ingest-batch-v2"
+    },
+    {
+      "artifact_fingerprint": "da844e4725140d9cc35272b7baf10090e544b9579f4fd69d38b36d6d7160d660",
+      "artifact_path": "generated/avro/ingest_batch_v2.avsc",
+      "compatibility": "BACKWARD_TRANSITIVE",
+      "content_type": "application/avro",
+      "contract_name": "IngestBatch",
+      "contract_version": "2.1.0",
+      "format": "AVRO",
+      "metadata": {
+        "artifact.fingerprint": "da844e4725140d9cc35272b7baf10090e544b9579f4fd69d38b36d6d7160d660",
+        "content-type": "application/avro",
+        "contract.name": "IngestBatch",
+        "contract.version": "2.1.0",
+        "idl.fingerprint": "3498b511686d152ad4a0054343faa31f4f0c14ce3fb35b244edb21084ef81eb7",
+        "subject": "cyclosec.ingest-batch-v2"
+      },
+      "subject": "cyclosec.ingest-batch-v2"
+    },
+    {
+      "artifact_fingerprint": "6fa00b71291739bba3846c3d0a1ad018e8869d7a3e795f26ada1a8e176b751ea",
+      "artifact_path": "generated/json-schema/unified_event_v2.schema.json",
+      "compatibility": "BACKWARD_TRANSITIVE",
+      "content_type": "application/json",
+      "contract_name": "UnifiedEvent",
+      "contract_version": "2.1.0",
+      "format": "JSON",
+      "metadata": {
+        "artifact.fingerprint": "6fa00b71291739bba3846c3d0a1ad018e8869d7a3e795f26ada1a8e176b751ea",
+        "content-type": "application/json",
+        "contract.name": "UnifiedEvent",
+        "contract.version": "2.1.0",
+        "idl.fingerprint": "3498b511686d152ad4a0054343faa31f4f0c14ce3fb35b244edb21084ef81eb7",
+        "subject": "cyclosec.unified-event-v2"
+      },
+      "subject": "cyclosec.unified-event-v2"
+    },
+    {
+      "artifact_fingerprint": "40fddd6b16cc2321a59490385fcf589a3ae37bba2cdf956305d0d88d23e4f49c",
+      "artifact_path": "generated/avro/unified_event_v2.avsc",
+      "compatibility": "BACKWARD_TRANSITIVE",
+      "content_type": "application/avro",
+      "contract_name": "UnifiedEvent",
+      "contract_version": "2.1.0",
+      "format": "AVRO",
+      "metadata": {
+        "artifact.fingerprint": "40fddd6b16cc2321a59490385fcf589a3ae37bba2cdf956305d0d88d23e4f49c",
+        "content-type": "application/avro",
+        "contract.name": "UnifiedEvent",
+        "contract.version": "2.1.0",
+        "idl.fingerprint": "3498b511686d152ad4a0054343faa31f4f0c14ce3fb35b244edb21084ef81eb7",
+        "subject": "cyclosec.unified-event-v2"
+      },
+      "subject": "cyclosec.unified-event-v2"
+    }
+  ]
+}

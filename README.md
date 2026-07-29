@@ -1,10 +1,11 @@
 # CycloSec Shared Schema
 
-`cyclosec-schema` is the Go contract package for CycloSec UnifiedEventV2 and IngestBatchV2 validation. It is a contract and tooling dependency, not a long-running backend service and not a Python runtime dependency.
+`cyclosec-schema` is the shared Go and Python contract package for CycloSec events, detection findings, dead-letter records, and validation. It is a contract and tooling dependency, not a long-running backend service.
 
 ## Purpose
 
-- Generate Go bindings from Semantic IDL.
+- Generate Go and strict Pydantic bindings from Semantic IDL.
+- Generate JSON Schema, Avro, OpenAPI, Registry descriptors, and conformance fixtures.
 - Validate schema generation determinism.
 - Provide shared validation profiles and rules.
 - Preserve ownership and mutability policy.
@@ -26,6 +27,7 @@
 - `rules`: validation limits and thresholds.
 - `ownership`: ownership and mutability policy.
 - `cmd/schemac`: Semantic IDL generator and checker.
+- `python/cyclosec_schema`: published Python runtime used by backend services.
 
 ## Generate And Validate
 
@@ -33,6 +35,7 @@
 go generate ./...
 go run ./cmd/schemac --check
 go test ./...
+PYTHONPATH=python pytest -q python/tests
 ```
 
 Docker validation:
@@ -57,6 +60,19 @@ docker compose --profile validation up schema-contract-check
 - Production auto-registration is prohibited unless explicitly approved.
 - Validation engine code must remain deterministic and free from network calls.
 
+## Release Publication
+
+The `Release contracts` workflow builds and publishes the pinned Python package
+and contract-check image. Registry publication is a separately approved,
+environment-protected workflow action. Runtime services have read-only Registry
+clients and cannot register schemas.
+
+Preview the exact Registry release payload without network access:
+
+```bash
+python scripts/register_schemas.py --format JSON --dry-run
+```
+
 ## Related Documentation
 
 - [../ARCHITECTURE.md](../ARCHITECTURE.md)
@@ -64,4 +80,3 @@ docker compose --profile validation up schema-contract-check
 - [../contracts/unified_event_v2.md](../contracts/unified_event_v2.md)
 - [../contracts/validation_profiles.md](../contracts/validation_profiles.md)
 - [../contracts/schema_versioning.md](../contracts/schema_versioning.md)
-
