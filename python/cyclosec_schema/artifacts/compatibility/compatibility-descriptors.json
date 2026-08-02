@@ -1,0 +1,24 @@
+{
+  "bundle_version": "2.1.0",
+  "descriptors": [
+    {
+      "artifact": "detection_finding_v1",
+      "compatibility": "BACKWARD_TRANSITIVE",
+      "contract": "DetectionFinding",
+      "path": "generated/compatibility/detection_finding_v1.json",
+      "sha256": "1b758a6e69ef2bc6de6943f91c050b30ee30d3537b9d5b2437202ca652292275",
+      "subject": "cyclosec.detection.findings.v1",
+      "version": "1.0.0"
+    },
+    {
+      "artifact": "incident_v1",
+      "compatibility": "BACKWARD_TRANSITIVE",
+      "contract": "Incident",
+      "path": "generated/compatibility/incident_v1.json",
+      "sha256": "81f81300fb06e5af31596079a1f0cba41771bffdc0e92ab619e9e4a0c9d04452",
+      "subject": "cyclosec.incidents.v1",
+      "version": "1.0.0"
+    }
+  ],
+  "idl_fingerprint": "2c33672ed363ee5f92d3ed6d940278ad0e68b7097e7437f33ac3227c12ce2cad"
+}

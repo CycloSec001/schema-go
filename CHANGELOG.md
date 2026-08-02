@@ -4,6 +4,21 @@
 
 - Replaced phase-report references with current contract package documentation.
 - Documented Docker contract-check workflow.
+- Completed `DetectionFindingV1` as a first-class generated contract with
+  generated validation, ownership, attestation, canonicalization, transport,
+  Registry metadata, and cross-format artifacts.
+- Added repository-local DetectionFinding contract, migration, compatibility,
+  and rollback documentation for the coordinated pre-release cutover, with an
+  explicit mapping to the generated compatibility record and unchanged 2.1.0
+  taxonomy values.
+- Added Registry artifact fingerprint verification and safe descriptor-derived
+  registration ordering for JSON and Avro publication, plus an unpublished-
+  subject preflight and exact subject scoping for the DetectionFinding baseline
+  replacement.
+- Hardened release and Docker checks to reject generated drift and run both Go
+  and Python contract tests.
+- Added release artifact, conformance-manifest, Registry dry-run, and packaged
+  artifact integrity tests.
 
 ## 2.1.0
 

@@ -10,7 +10,10 @@
     },
     {
       "name": "finding_id",
-      "type": "string"
+      "type": {
+        "logicalType": "uuid",
+        "type": "string"
+      }
     },
     {
       "name": "tenant_id",
@@ -26,7 +29,10 @@
           },
           {
             "name": "event_id",
-            "type": "string"
+            "type": {
+              "logicalType": "uuid",
+              "type": "string"
+            }
           },
           {
             "name": "trace_id",
@@ -34,13 +40,16 @@
           },
           {
             "name": "root_event_id",
-            "type": "string"
+            "type": {
+              "logicalType": "uuid",
+              "type": "string"
+            }
           },
           {
             "name": "occurred_at",
             "type": {
-              "logicalType": "iso-8601-timestamp",
-              "type": "string"
+              "logicalType": "timestamp-micros",
+              "type": "long"
             }
           },
           {
@@ -122,6 +131,46 @@
               "null",
               "long"
             ]
+          },
+          {
+            "default": null,
+            "name": "source_ip",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          {
+            "default": null,
+            "name": "session_id",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          {
+            "default": null,
+            "name": "process_id",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          {
+            "default": null,
+            "name": "parent_process_id",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          {
+            "default": null,
+            "name": "parent_process_name",
+            "type": [
+              "null",
+              "string"
+            ]
           }
         ],
         "name": "FindingEntities",
@@ -132,8 +181,8 @@
     {
       "name": "detected_at",
       "type": {
-        "logicalType": "iso-8601-timestamp",
-        "type": "string"
+        "logicalType": "timestamp-micros",
+        "type": "long"
       }
     },
     {
@@ -230,8 +279,65 @@
     {
       "name": "baseline_snapshot",
       "type": {
-        "logicalType": "json",
-        "type": "string"
+        "fields": [
+          {
+            "name": "captured_at",
+            "type": {
+              "logicalType": "timestamp-micros",
+              "type": "long"
+            }
+          },
+          {
+            "name": "window_start",
+            "type": {
+              "logicalType": "timestamp-micros",
+              "type": "long"
+            }
+          },
+          {
+            "name": "window_end",
+            "type": {
+              "logicalType": "timestamp-micros",
+              "type": "long"
+            }
+          },
+          {
+            "name": "dimensions",
+            "type": {
+              "items": {
+                "fields": [
+                  {
+                    "name": "name",
+                    "type": "string"
+                  },
+                  {
+                    "name": "baseline_value",
+                    "type": "double"
+                  },
+                  {
+                    "name": "observed_value",
+                    "type": "double"
+                  },
+                  {
+                    "name": "deviation",
+                    "type": "double"
+                  },
+                  {
+                    "name": "sample_count",
+                    "type": "long"
+                  }
+                ],
+                "name": "FindingBaselineDimension",
+                "namespace": "io.cyclosec.contracts",
+                "type": "record"
+              },
+              "type": "array"
+            }
+          }
+        ],
+        "name": "FindingBaselineSnapshot",
+        "namespace": "io.cyclosec.contracts",
+        "type": "record"
       }
     },
     {
@@ -262,9 +368,640 @@
         "namespace": "io.cyclosec.contracts",
         "type": "record"
       }
+    },
+    {
+      "name": "risk",
+      "type": {
+        "fields": [
+          {
+            "name": "score",
+            "type": "double"
+          },
+          {
+            "name": "level",
+            "type": "string"
+          },
+          {
+            "name": "factors",
+            "type": {
+              "items": {
+                "fields": [
+                  {
+                    "name": "name",
+                    "type": "string"
+                  },
+                  {
+                    "name": "contribution",
+                    "type": "double"
+                  }
+                ],
+                "name": "RiskFactor",
+                "namespace": "io.cyclosec.contracts",
+                "type": "record"
+              },
+              "type": "array"
+            }
+          }
+        ],
+        "name": "FindingRisk",
+        "namespace": "io.cyclosec.contracts",
+        "type": "record"
+      }
+    },
+    {
+      "name": "timeline",
+      "type": {
+        "items": {
+          "fields": [
+            {
+              "name": "at",
+              "type": {
+                "logicalType": "timestamp-micros",
+                "type": "long"
+              }
+            },
+            {
+              "name": "kind",
+              "type": "string"
+            },
+            {
+              "name": "summary",
+              "type": "string"
+            },
+            {
+              "name": "entity_refs",
+              "type": {
+                "items": "string",
+                "type": "array"
+              }
+            }
+          ],
+          "name": "FindingTimelineEntry",
+          "namespace": "io.cyclosec.contracts",
+          "type": "record"
+        },
+        "type": "array"
+      }
+    },
+    {
+      "name": "rule",
+      "type": {
+        "fields": [
+          {
+            "name": "id",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "version",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "tags",
+            "type": {
+              "items": "string",
+              "type": "array"
+            }
+          },
+          {
+            "name": "mitre",
+            "type": {
+              "items": {
+                "fields": [
+                  {
+                    "name": "framework",
+                    "type": "string"
+                  },
+                  {
+                    "name": "framework_version",
+                    "type": "string"
+                  },
+                  {
+                    "default": null,
+                    "name": "matrix",
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  {
+                    "name": "tactic",
+                    "type": {
+                      "fields": [
+                        {
+                          "name": "id",
+                          "type": "string"
+                        },
+                        {
+                          "default": null,
+                          "name": "name",
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        }
+                      ],
+                      "name": "MITREItem",
+                      "namespace": "io.cyclosec.contracts",
+                      "type": "record"
+                    }
+                  },
+                  {
+                    "name": "technique",
+                    "type": "MITREItem"
+                  },
+                  {
+                    "default": null,
+                    "name": "confidence",
+                    "type": [
+                      "null",
+                      "double"
+                    ]
+                  }
+                ],
+                "name": "MITREMapping",
+                "namespace": "io.cyclosec.contracts",
+                "type": "record"
+              },
+              "type": "array"
+            }
+          }
+        ],
+        "name": "FindingRuleMetadata",
+        "namespace": "io.cyclosec.contracts",
+        "type": "record"
+      }
+    },
+    {
+      "name": "model_versions",
+      "type": {
+        "items": {
+          "fields": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "version",
+              "type": "string"
+            }
+          ],
+          "name": "FindingModelVersion",
+          "namespace": "io.cyclosec.contracts",
+          "type": "record"
+        },
+        "type": "array"
+      }
+    },
+    {
+      "name": "recommendations",
+      "type": {
+        "items": {
+          "fields": [
+            {
+              "name": "id",
+              "type": "string"
+            },
+            {
+              "name": "action",
+              "type": "string"
+            },
+            {
+              "name": "priority",
+              "type": "long"
+            }
+          ],
+          "name": "FindingRecommendation",
+          "namespace": "io.cyclosec.contracts",
+          "type": "record"
+        },
+        "type": "array"
+      }
+    },
+    {
+      "name": "trace",
+      "type": {
+        "fields": [
+          {
+            "name": "trace_id",
+            "type": "string"
+          },
+          {
+            "name": "root_event_id",
+            "type": {
+              "logicalType": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "default": null,
+            "name": "span_id",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          {
+            "default": null,
+            "name": "parent_span_id",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        ],
+        "name": "FindingTraceMetadata",
+        "namespace": "io.cyclosec.contracts",
+        "type": "record"
+      }
+    },
+    {
+      "name": "versions",
+      "type": {
+        "fields": [
+          {
+            "name": "artifact",
+            "type": {
+              "fields": [
+                {
+                  "name": "contract_name",
+                  "type": "string"
+                },
+                {
+                  "name": "contract_version",
+                  "type": "string"
+                },
+                {
+                  "name": "bundle_version",
+                  "type": "string"
+                },
+                {
+                  "name": "taxonomy_version",
+                  "type": "string"
+                },
+                {
+                  "name": "generator_version",
+                  "type": "string"
+                },
+                {
+                  "name": "idl_fingerprint",
+                  "type": "string"
+                }
+              ],
+              "name": "ArtifactMetadata",
+              "namespace": "io.cyclosec.contracts",
+              "type": "record"
+            }
+          },
+          {
+            "name": "detection_version",
+            "type": "string"
+          },
+          {
+            "name": "validation_rules_version",
+            "type": "string"
+          }
+        ],
+        "name": "FindingVersionMetadata",
+        "namespace": "io.cyclosec.contracts",
+        "type": "record"
+      }
+    },
+    {
+      "name": "validation",
+      "type": {
+        "fields": [
+          {
+            "name": "status",
+            "type": {
+              "name": "ValidationStatus",
+              "namespace": "io.cyclosec.contracts",
+              "symbols": [
+                "valid",
+                "valid_with_warnings",
+                "invalid"
+              ],
+              "type": "enum"
+            }
+          },
+          {
+            "name": "profile",
+            "type": {
+              "type": "string",
+              "x-cyclosec-allowed-values": [
+                "agent-v2",
+                "ingress-v2",
+                "parsed-v2",
+                "enriched-v2",
+                "finding-v1",
+                "incident-v1"
+              ]
+            }
+          },
+          {
+            "name": "validated_at",
+            "type": {
+              "logicalType": "timestamp-micros",
+              "type": "long"
+            }
+          },
+          {
+            "name": "validator",
+            "type": {
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "string"
+                },
+                {
+                  "name": "version",
+                  "type": "string"
+                }
+              ],
+              "name": "ValidatorMetadata",
+              "namespace": "io.cyclosec.contracts",
+              "type": "record"
+            }
+          },
+          {
+            "name": "schema",
+            "type": {
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "string"
+                },
+                {
+                  "name": "version",
+                  "type": "string"
+                },
+                {
+                  "name": "fingerprint",
+                  "type": "string"
+                }
+              ],
+              "name": "SchemaMetadata",
+              "namespace": "io.cyclosec.contracts",
+              "type": "record"
+            }
+          },
+          {
+            "name": "issues",
+            "type": {
+              "items": {
+                "fields": [
+                  {
+                    "name": "code",
+                    "type": "string"
+                  },
+                  {
+                    "name": "path",
+                    "type": "string"
+                  },
+                  {
+                    "name": "severity",
+                    "type": {
+                      "name": "ValidationIssueSeverity",
+                      "namespace": "io.cyclosec.contracts",
+                      "symbols": [
+                        "warning",
+                        "error"
+                      ],
+                      "type": "enum"
+                    }
+                  },
+                  {
+                    "default": null,
+                    "name": "message",
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  }
+                ],
+                "name": "ValidationIssue",
+                "namespace": "io.cyclosec.contracts",
+                "type": "record"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "name": "warnings",
+            "type": {
+              "items": "string",
+              "type": "array"
+            }
+          },
+          {
+            "name": "normalizations",
+            "type": {
+              "items": {
+                "fields": [
+                  {
+                    "name": "path",
+                    "type": "string"
+                  },
+                  {
+                    "name": "rule",
+                    "type": "string"
+                  }
+                ],
+                "name": "NormalizationRecord",
+                "namespace": "io.cyclosec.contracts",
+                "type": "record"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "name": "canonical_hash",
+            "type": "string"
+          }
+        ],
+        "name": "ValidationMetadata",
+        "namespace": "io.cyclosec.contracts",
+        "type": "record"
+      }
+    },
+    {
+      "name": "ownership",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "string"
+          },
+          {
+            "name": "policy_version",
+            "type": "string"
+          },
+          {
+            "name": "authorized_producer",
+            "type": "string"
+          },
+          {
+            "name": "immutable",
+            "type": "boolean"
+          }
+        ],
+        "name": "FindingOwnershipMetadata",
+        "namespace": "io.cyclosec.contracts",
+        "type": "record"
+      }
+    },
+    {
+      "name": "attestation",
+      "type": {
+        "fields": [
+          {
+            "name": "profile",
+            "type": {
+              "type": "string",
+              "x-cyclosec-allowed-values": [
+                "agent-v2",
+                "ingress-v2",
+                "parsed-v2",
+                "enriched-v2",
+                "finding-v1",
+                "incident-v1"
+              ]
+            }
+          },
+          {
+            "name": "attested_at",
+            "type": {
+              "logicalType": "timestamp-micros",
+              "type": "long"
+            }
+          },
+          {
+            "name": "attestor",
+            "type": "ValidatorMetadata"
+          },
+          {
+            "name": "canonical_hash",
+            "type": "string"
+          },
+          {
+            "name": "schema_fingerprint",
+            "type": "string"
+          },
+          {
+            "name": "rule_manifest_digest",
+            "type": "string"
+          },
+          {
+            "name": "ownership_manifest_digest",
+            "type": "string"
+          }
+        ],
+        "name": "FindingAttestationMetadata",
+        "namespace": "io.cyclosec.contracts",
+        "type": "record"
+      }
+    },
+    {
+      "name": "producer",
+      "type": {
+        "fields": [
+          {
+            "name": "service",
+            "type": {
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "string"
+                },
+                {
+                  "name": "version",
+                  "type": "string"
+                }
+              ],
+              "name": "ServiceMetadata",
+              "namespace": "io.cyclosec.contracts",
+              "type": "record"
+            }
+          },
+          {
+            "name": "produced_at",
+            "type": {
+              "logicalType": "timestamp-micros",
+              "type": "long"
+            }
+          },
+          {
+            "name": "profile",
+            "type": {
+              "type": "string",
+              "x-cyclosec-allowed-values": [
+                "agent-v2",
+                "ingress-v2",
+                "parsed-v2",
+                "enriched-v2",
+                "finding-v1",
+                "incident-v1"
+              ]
+            }
+          }
+        ],
+        "name": "FindingProducerMetadata",
+        "namespace": "io.cyclosec.contracts",
+        "type": "record"
+      }
+    },
+    {
+      "name": "consumer",
+      "type": {
+        "fields": [
+          {
+            "name": "allowed_services",
+            "type": {
+              "items": "string",
+              "type": "array"
+            }
+          },
+          {
+            "name": "required_contract_version",
+            "type": "string"
+          }
+        ],
+        "name": "FindingConsumerMetadata",
+        "namespace": "io.cyclosec.contracts",
+        "type": "record"
+      }
     }
   ],
   "name": "DetectionFindingV1",
   "namespace": "io.cyclosec.contracts",
-  "type": "record"
+  "type": "record",
+  "x-cyclosec-bundle-version": "2.1.0",
+  "x-cyclosec-canonical-excluded-fields": [
+    "validation",
+    "attestation"
+  ],
+  "x-cyclosec-contract-name": "DetectionFinding",
+  "x-cyclosec-contract-version": "1.0.0",
+  "x-cyclosec-generator-version": "0.3.0",
+  "x-cyclosec-idl-fingerprint": "2c33672ed363ee5f92d3ed6d940278ad0e68b7097e7437f33ac3227c12ce2cad",
+  "x-cyclosec-kafka-key-fields": [
+    "tenant_id",
+    "event_ref.event_id"
+  ],
+  "x-cyclosec-kafka-topic": "cyclosec.detection.findings.v1",
+  "x-cyclosec-ownership-manifest-digest": "a93122c998e380286bba85b527cd04811f9c04f56cdf02f769015a63175e64c5",
+  "x-cyclosec-ownership-policy": "detection-finding-v1",
+  "x-cyclosec-registry-subject": "cyclosec.detection.findings.v1",
+  "x-cyclosec-rule-manifest-digest": "ea26d62b320c5c21b8b2a7f38a190479000f2de3d283dea5290a3219c40e4feb",
+  "x-cyclosec-rule-set": "detection-finding-v1",
+  "x-cyclosec-taxonomy-version": "2.1.0",
+  "x-cyclosec-validation-profile": "finding-v1",
+  "x-cyclosec-validation-profile-digest": "971b8945903cd308eb915b084a3fc552bf13cb5766a491e88fb9b1a8ea7cdede"
 }

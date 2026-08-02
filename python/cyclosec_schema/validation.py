@@ -2,18 +2,35 @@ from __future__ import annotations
 
 import hashlib
 import json
-import uuid
 from dataclasses import dataclass
 from typing import Any, Mapping
 
 from pydantic import ValidationError
 
+from cyclosec_schema._detection_finding_v1_generated import (
+    DetectionFindingV1GeneratedError,
+    canonical_detection_finding_bytes as _canonical_detection_finding_bytes,
+    canonical_detection_finding_hash as _canonical_detection_finding_hash,
+    parse_detection_finding_json as _parse_detection_finding_json,
+    serialize_detection_finding_json as _serialize_detection_finding_json,
+    validate_detection_finding_contract as _validate_detection_finding_contract,
+    verify_detection_finding_attestation_contract as _verify_detection_finding_attestation_contract,
+)
+from cyclosec_schema._incident_v1_generated import (
+    IncidentV1GeneratedError,
+    canonical_incident_bytes as _canonical_incident_bytes,
+    canonical_incident_hash as _canonical_incident_hash,
+    parse_incident_json as _parse_incident_json,
+    serialize_incident_json as _serialize_incident_json,
+    validate_incident_contract as _validate_incident_contract,
+    verify_incident_attestation_contract as _verify_incident_attestation_contract,
+)
 from cyclosec_schema.models import (
     CONTRACT_VERSION,
     DEAD_LETTER_SCHEMA_VERSION,
-    FINDING_SCHEMA_VERSION,
     DeadLetterRecordV1,
     DetectionFindingV1,
+    IncidentV1,
     UnifiedEventV2,
 )
 from cyclosec_schema.registry import RegistrySchemaDescriptor
@@ -54,6 +71,15 @@ class FindingAttestationContext:
     headers: Mapping[str, str | None]
     schema: RegistrySchemaDescriptor
     trusted_producers: frozenset[str] = frozenset({"ade-engine"})
+
+
+@dataclass(frozen=True, slots=True)
+class IncidentAttestationContext:
+    topic: str
+    key: str
+    headers: Mapping[str, str | None]
+    schema: RegistrySchemaDescriptor
+    trusted_producers: frozenset[str] = frozenset({"cde-engine"})
 
 
 def _model_json_dict(model: Any) -> dict[str, Any]:
@@ -135,86 +161,122 @@ def verify_detection_finding_attestation(
     finding: DetectionFindingV1,
     context: FindingAttestationContext,
 ) -> None:
-    validate_detection_finding(finding)
-    headers = dict(context.headers)
-    if tuple(sorted(headers)) != tuple(sorted(CANONICAL_HEADER_NAMES)):
-        raise ContractValidationError("transport.headers_invalid", "detection finding requires exactly six headers")
-    if context.topic != "cyclosec.detection.findings.v1":
-        raise ContractValidationError("business.topic_contract_mismatch", "finding topic does not match DetectionFindingV1")
-    if context.key != f"{finding.tenant_id}:{finding.event_ref.event_id}":
-        raise ContractValidationError("security.key_mismatch", "Kafka key does not match finding identity")
-    descriptor = context.schema
-    if (
-        descriptor.subject != "cyclosec.detection-finding-v1"
-        or descriptor.contract_name != "DetectionFinding"
-        or descriptor.contract_version != FINDING_SCHEMA_VERSION
-    ):
-        raise ContractValidationError("registry.contract_mismatch", "resolved schema is not DetectionFindingV1")
-    expected_headers = {
-        "content-type": descriptor.content_type,
-        "schema-id": descriptor.schema_id,
-        "schema-version": finding.schema_version,
-        "trace-id": finding.event_ref.trace_id,
-        "tenant-id": finding.tenant_id,
-    }
-    for name, expected in expected_headers.items():
-        if headers.get(name) != expected:
-            raise ContractValidationError("security.header_mismatch", f"{name} header does not match the finding", path=name)
-    producer = headers.get("producer") or ""
-    if not producer or (context.trusted_producers and producer not in context.trusted_producers):
-        raise ContractValidationError("security.producer_untrusted", "finding producer is not trusted")
+    try:
+        _verify_detection_finding_attestation_contract(
+            finding,
+            descriptor=context.schema,
+            topic=context.topic,
+            key=context.key.encode("utf-8"),
+            headers=context.headers,
+            trusted_producers=set(context.trusted_producers),
+        )
+    except DetectionFindingV1GeneratedError as exc:
+        raise ContractValidationError(exc.code, exc.message, path=exc.path) from exc
 
 
 def validate_detection_finding(finding: DetectionFindingV1) -> None:
-    if finding.artifact_type != "detection_finding" or finding.schema_version != FINDING_SCHEMA_VERSION:
-        raise ContractValidationError("finding.identity_invalid", "detection finding identity is invalid")
-    if finding.tenant_id != finding.event_ref.tenant_id:
-        raise ContractValidationError("finding.tenant_mismatch", "finding tenant does not match event reference")
     try:
-        uuid.UUID(finding.finding_id)
-    except (ValueError, AttributeError) as exc:
-        raise ContractValidationError("finding.id_invalid", "finding_id must be a UUID") from exc
-    if not finding.tenant_id.strip() or not finding.event_ref.event_id.strip() or not finding.event_type.strip():
-        raise ContractValidationError("finding.identity_incomplete", "finding identity and event type must be nonempty")
-    if finding.event_ref.schema_.name != "UnifiedEvent":
-        raise ContractValidationError("finding.event_contract_invalid", "event_ref must identify UnifiedEvent")
-    if not 0.0 <= finding.anomaly_score <= 100.0:
-        raise ContractValidationError("finding.score_invalid", "anomaly score must be in 0..100")
-    if not 0.0 <= finding.confidence <= 1.0:
-        raise ContractValidationError("finding.confidence_invalid", "confidence must be in 0..1")
-    if not 0.0 <= finding.drift_score <= 1.0 or not 0 <= finding.trust_score <= 100:
-        raise ContractValidationError("finding.context_invalid", "drift or trust score is out of range")
-    expected_severity = "low"
-    if finding.anomaly_score >= 75:
-        expected_severity = "critical"
-    elif finding.anomaly_score >= 55:
-        expected_severity = "high"
-    elif finding.anomaly_score >= 30:
-        expected_severity = "medium"
-    if finding.severity != expected_severity:
-        raise ContractValidationError("finding.severity_mismatch", "severity does not match anomaly score")
-    explanation = finding.explanation.strip()
-    if not explanation or len(explanation) > 4096:
-        raise ContractValidationError("finding.explanation_invalid", "explanation must be specific and bounded")
-    if list(finding.dimension_scores) != list(finding.contributing_dimensions):
-        raise ContractValidationError("finding.dimensions_mismatch", "dimension scores must preserve contribution order")
-    document = finding.model_dump(mode="json", by_alias=True, exclude_none=True)
-    _reject_sensitive_keys(document)
-    encoded = json.dumps(document, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-    if len(encoded) > 65536:
-        raise ContractValidationError("finding.too_large", "detection finding exceeds 65536 bytes")
+        _validate_detection_finding_contract(finding)
+    except DetectionFindingV1GeneratedError as exc:
+        raise ContractValidationError(exc.code, exc.message, path=exc.path) from exc
+
+
+def verify_incident_attestation(
+    incident: IncidentV1,
+    context: IncidentAttestationContext,
+) -> None:
+    try:
+        _verify_incident_attestation_contract(
+            incident,
+            descriptor=context.schema,
+            topic=context.topic,
+            key=context.key.encode("utf-8"),
+            headers=context.headers,
+            trusted_producers=set(context.trusted_producers),
+        )
+    except IncidentV1GeneratedError as exc:
+        raise ContractValidationError(exc.code, exc.message, path=exc.path) from exc
+
+
+def validate_incident(incident: IncidentV1) -> None:
+    try:
+        _validate_incident_contract(incident)
+    except IncidentV1GeneratedError as exc:
+        raise ContractValidationError(exc.code, exc.message, path=exc.path) from exc
+
+
+def canonical_detection_finding_bytes(finding: DetectionFindingV1) -> bytes:
+    try:
+        return _canonical_detection_finding_bytes(finding)
+    except DetectionFindingV1GeneratedError as exc:
+        raise ContractValidationError(exc.code, exc.message, path=exc.path) from exc
+
+
+def canonical_detection_finding_hash(finding: DetectionFindingV1) -> str:
+    try:
+        return _canonical_detection_finding_hash(finding)
+    except DetectionFindingV1GeneratedError as exc:
+        raise ContractValidationError(exc.code, exc.message, path=exc.path) from exc
+
+
+def canonical_incident_bytes(incident: IncidentV1) -> bytes:
+    try:
+        return _canonical_incident_bytes(incident)
+    except IncidentV1GeneratedError as exc:
+        raise ContractValidationError(exc.code, exc.message, path=exc.path) from exc
+
+
+def canonical_incident_hash(incident: IncidentV1) -> str:
+    try:
+        return _canonical_incident_hash(incident)
+    except IncidentV1GeneratedError as exc:
+        raise ContractValidationError(exc.code, exc.message, path=exc.path) from exc
+
+
+def serialize_incident_json(incident: IncidentV1) -> bytes:
+    try:
+        return _serialize_incident_json(incident)
+    except IncidentV1GeneratedError as exc:
+        raise ContractValidationError(exc.code, exc.message, path=exc.path) from exc
+
+
+def parse_incident(value: bytes | str | Mapping[str, Any]) -> IncidentV1:
+    if isinstance(value, Mapping):
+        try:
+            incident = IncidentV1.model_validate(dict(value), strict=True)
+        except ValidationError as exc:
+            raise ContractValidationError("incident.schema_invalid", "value is not IncidentV1") from exc
+        validate_incident(incident)
+        return incident
+    try:
+        return _parse_incident_json(value)
+    except IncidentV1GeneratedError as exc:
+        if exc.code == "incident.json_invalid":
+            raise ContractValidationError("incident.schema_invalid", "value is not IncidentV1") from exc
+        raise ContractValidationError(exc.code, exc.message, path=exc.path) from exc
+
+
+def serialize_detection_finding_json(finding: DetectionFindingV1) -> bytes:
+    try:
+        return _serialize_detection_finding_json(finding)
+    except DetectionFindingV1GeneratedError as exc:
+        raise ContractValidationError(exc.code, exc.message, path=exc.path) from exc
 
 
 def parse_detection_finding(value: bytes | str | Mapping[str, Any]) -> DetectionFindingV1:
-    try:
-        if isinstance(value, Mapping):
+    if isinstance(value, Mapping):
+        try:
             finding = DetectionFindingV1.model_validate(dict(value), strict=True)
-        else:
-            finding = DetectionFindingV1.model_validate_json(value, strict=True)
-    except ValidationError as exc:
-        raise ContractValidationError("finding.schema_invalid", "value is not DetectionFindingV1") from exc
-    validate_detection_finding(finding)
-    return finding
+        except ValidationError as exc:
+            raise ContractValidationError("finding.schema_invalid", "value is not DetectionFindingV1") from exc
+        validate_detection_finding(finding)
+        return finding
+    try:
+        return _parse_detection_finding_json(value)
+    except DetectionFindingV1GeneratedError as exc:
+        if exc.code == "finding.json_invalid":
+            raise ContractValidationError("finding.schema_invalid", "value is not DetectionFindingV1") from exc
+        raise ContractValidationError(exc.code, exc.message, path=exc.path) from exc
 
 
 def validate_dead_letter_record(record: DeadLetterRecordV1) -> None:

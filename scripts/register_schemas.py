@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 import os
 import urllib.error
@@ -16,6 +17,119 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DESCRIPTORS = ROOT / "generated" / "registry" / "registry-descriptors.json"
+REQUIRES_UNPUBLISHED_SUBJECT = "release.requires_unpublished_subject"
+
+
+def _registration_sort_key(item: dict[str, Any]) -> tuple[str, str, str, str]:
+    """Return a deterministic key derived entirely from released metadata."""
+    return (
+        str(item.get("subject", "")),
+        str(item.get("contract_version", "")),
+        str(item.get("format", "")),
+        str(item.get("artifact_path", "")),
+    )
+
+
+def _artifact_path(item: dict[str, Any], *, root: Path) -> Path:
+    relative = item.get("artifact_path")
+    if not isinstance(relative, str) or not relative:
+        raise RuntimeError("Registry descriptor has no artifact_path")
+    root = root.resolve()
+    artifact = (root / relative).resolve()
+    try:
+        artifact.relative_to(root)
+    except ValueError as exc:
+        raise RuntimeError(f"Registry artifact escapes the release root: {relative}") from exc
+    if not artifact.is_file():
+        raise RuntimeError(f"Registry artifact does not exist: {relative}")
+    return artifact
+
+
+def verify_registration_artifact(item: dict[str, Any], *, root: Path = ROOT) -> str:
+    """Verify one descriptor against the exact bytes that will be published."""
+    fingerprint = item.get("artifact_fingerprint")
+    if (
+        not isinstance(fingerprint, str)
+        or len(fingerprint) != 64
+        or any(character not in "0123456789abcdef" for character in fingerprint)
+    ):
+        raise RuntimeError("Registry descriptor has an invalid artifact_fingerprint")
+    metadata = item.get("metadata")
+    if not isinstance(metadata, dict) or metadata.get("artifact.fingerprint") != fingerprint:
+        raise RuntimeError("Registry descriptor fingerprint metadata is inconsistent")
+    for descriptor_field, metadata_field in (
+        ("subject", "subject"),
+        ("contract_name", "contract.name"),
+        ("contract_version", "contract.version"),
+        ("content_type", "content-type"),
+    ):
+        if metadata.get(metadata_field) != item.get(descriptor_field):
+            raise RuntimeError(
+                f"Registry descriptor metadata {metadata_field} does not match {descriptor_field}"
+            )
+    artifact = _artifact_path(item, root=root)
+    content = artifact.read_bytes()
+    actual = hashlib.sha256(content).hexdigest()
+    if actual != fingerprint:
+        raise RuntimeError(
+            f"Registry artifact fingerprint mismatch for {item.get('artifact_path')}: "
+            f"descriptor={fingerprint} actual={actual}"
+        )
+    try:
+        return content.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise RuntimeError(f"Registry artifact is not UTF-8 text: {item.get('artifact_path')}") from exc
+
+
+def prepare_registrations(
+    descriptor_set: dict[str, Any],
+    schema_format: str,
+    *,
+    root: Path = ROOT,
+    subjects: list[str] | tuple[str, ...] | None = None,
+) -> list[tuple[dict[str, Any], str]]:
+    """Select, validate, verify, and deterministically order release records."""
+    raw_registrations = descriptor_set.get("registrations")
+    if not isinstance(raw_registrations, list):
+        raise RuntimeError("Registry descriptor set has no registrations list")
+    raw_subjects = subjects or ()
+    if any(not isinstance(subject, str) or not subject for subject in raw_subjects):
+        raise RuntimeError("Registry subject filters must be nonempty exact subject names")
+    requested_subjects = set(raw_subjects)
+    selected: list[dict[str, Any]] = []
+    for item in raw_registrations:
+        if not isinstance(item, dict):
+            raise RuntimeError("Registry descriptor registration must be an object")
+        if item.get("format") != schema_format:
+            continue
+        if requested_subjects and item.get("subject") not in requested_subjects:
+            continue
+        for required in (
+            "subject",
+            "contract_name",
+            "contract_version",
+            "format",
+            "artifact_path",
+            "artifact_fingerprint",
+            "compatibility",
+            "metadata",
+        ):
+            if required not in item:
+                raise RuntimeError(f"Registry descriptor registration is missing {required}")
+        _requires_unpublished_subject(item)
+        selected.append(item)
+    if requested_subjects:
+        matched_subjects = {str(item["subject"]) for item in selected}
+        missing_subjects = sorted(requested_subjects - matched_subjects)
+        if missing_subjects:
+            raise RuntimeError(
+                f"Registry descriptor set has no {schema_format} registration for requested "
+                f"subject(s): {', '.join(missing_subjects)}"
+            )
+    if not selected:
+        raise RuntimeError(f"Registry descriptor set has no {schema_format} registrations")
+    selected.sort(key=_registration_sort_key)
+    return [(item, verify_registration_artifact(item, root=root)) for item in selected]
 
 
 class RegistryClient:
@@ -27,7 +141,14 @@ class RegistryClient:
         elif basic_auth:
             self.headers["Authorization"] = "Basic " + base64.b64encode(basic_auth.encode()).decode()
 
-    def request(self, method: str, path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+    def request(
+        self,
+        method: str,
+        path: str,
+        body: dict[str, Any] | None = None,
+        *,
+        allow_not_found: bool = False,
+    ) -> Any:
         data = None
         headers = dict(self.headers)
         if body is not None:
@@ -38,6 +159,9 @@ class RegistryClient:
             with urllib.request.urlopen(request, timeout=15) as response:
                 payload = response.read()
         except urllib.error.HTTPError as exc:
+            if allow_not_found and method == "GET" and exc.code == 404:
+                exc.close()
+                return None
             detail = exc.read().decode("utf-8", errors="replace")[:1000]
             raise RuntimeError(f"Registry {method} {path} failed with {exc.code}: {detail}") from exc
         except urllib.error.URLError as exc:
@@ -45,28 +169,81 @@ class RegistryClient:
         return json.loads(payload) if payload else {}
 
 
+def _requires_unpublished_subject(item: dict[str, Any]) -> bool:
+    metadata = item.get("metadata")
+    if not isinstance(metadata, dict):
+        raise RuntimeError("Registry descriptor registration has invalid metadata")
+    value = metadata.get(REQUIRES_UNPUBLISHED_SUBJECT)
+    if value is None:
+        return False
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str) and value.casefold() in {"true", "false"}:
+        return value.casefold() == "true"
+    raise RuntimeError(
+        f"Registry descriptor metadata {REQUIRES_UNPUBLISHED_SUBJECT} must be true or false"
+    )
+
+
+def verify_release_preconditions(
+    client: RegistryClient,
+    prepared: list[tuple[dict[str, Any], str]],
+) -> None:
+    """Verify release history constraints before making any Registry mutation."""
+    for item, _ in prepared:
+        if not _requires_unpublished_subject(item):
+            continue
+        subject = urllib.parse.quote(item["subject"], safe="")
+        versions = client.request(
+            "GET",
+            f"/subjects/{subject}/versions",
+            allow_not_found=True,
+        )
+        if versions is None or versions == []:
+            continue
+        if not isinstance(versions, list):
+            raise RuntimeError(
+                f"Registry returned an invalid version history for {item['subject']}"
+            )
+        raise RuntimeError(
+            f"Registry subject {item['subject']} already has versions; "
+            "refusing to publish a pre-release baseline replacement"
+        )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Register approved generated CycloSec schemas")
     parser.add_argument("--registry-url", default=os.getenv("CYCLOSEC_SCHEMA_REGISTRY_URL"))
-    parser.add_argument("--format", choices=("JSON", "AVRO"), default="JSON")
-    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--format",
+        choices=("JSON", "AVRO"),
+        default="JSON",
+        help="approved physical binding to verify and publish",
+    )
+    parser.add_argument(
+        "--subject",
+        dest="subjects",
+        action="append",
+        help="exact Registry subject to select; repeat for multiple subjects (default: all)",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="verify descriptors and artifact fingerprints without Registry access",
+    )
     args = parser.parse_args()
     if not args.registry_url and not args.dry_run:
         parser.error("--registry-url or CYCLOSEC_SCHEMA_REGISTRY_URL is required")
 
     descriptor_set = json.loads(DESCRIPTORS.read_text(encoding="utf-8"))
-    subject_order = {
-        "cyclosec.unified-event-v2": 0,
-        "cyclosec.ingest-batch-v2": 1,
-        "cyclosec.detection-finding-v1": 2,
-        "cyclosec.dead-letter-v1": 3,
-    }
-    registrations = sorted(
-        (item for item in descriptor_set["registrations"] if item["format"] == args.format),
-        key=lambda item: subject_order[item["subject"]],
+    prepared = prepare_registrations(
+        descriptor_set,
+        args.format,
+        root=ROOT,
+        subjects=args.subjects,
     )
     if args.dry_run:
-        print(json.dumps({"registrations": registrations}, indent=2, sort_keys=True))
+        print(json.dumps({"registrations": [item for item, _ in prepared]}, indent=2, sort_keys=True))
         return 0
 
     client = RegistryClient(
@@ -74,10 +251,10 @@ def main() -> int:
         token=os.getenv("CYCLOSEC_SCHEMA_REGISTRY_TOKEN"),
         basic_auth=os.getenv("CYCLOSEC_SCHEMA_REGISTRY_BASIC_AUTH"),
     )
+    verify_release_preconditions(client, prepared)
     published: list[dict[str, Any]] = []
-    for item in registrations:
+    for item, artifact in prepared:
         subject = urllib.parse.quote(item["subject"], safe="")
-        artifact = (ROOT / item["artifact_path"]).read_text(encoding="utf-8")
         client.request(
             "PUT",
             f"/config/{subject}",

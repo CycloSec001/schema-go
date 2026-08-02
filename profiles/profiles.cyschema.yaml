@@ -3,6 +3,8 @@
   "profiles": [
     {
       "id": "agent-v2",
+      "contract_name": "UnifiedEvent",
+      "contract_version": "2.1.0",
       "stage": "agent",
       "boundary": "agent",
       "enabled_layers": ["transport", "schema", "business", "security", "enrichment", "output"],
@@ -21,6 +23,8 @@
     },
     {
       "id": "ingress-v2",
+      "contract_name": "UnifiedEvent",
+      "contract_version": "2.1.0",
       "stage": "ingested",
       "boundary": "ingress",
       "enabled_layers": ["transport", "authentication", "batch", "schema", "business", "security", "enrichment", "output"],
@@ -37,6 +41,8 @@
     },
     {
       "id": "parsed-v2",
+      "contract_name": "UnifiedEvent",
+      "contract_version": "2.1.0",
       "stage": "parsed",
       "boundary": "parser_output",
       "enabled_layers": ["schema", "business", "security", "enrichment", "output"],
@@ -53,6 +59,8 @@
     },
     {
       "id": "enriched-v2",
+      "contract_name": "UnifiedEvent",
+      "contract_version": "2.1.0",
       "stage": "enriched",
       "boundary": "enricher_output",
       "enabled_layers": ["schema", "business", "security", "enrichment", "output"],
@@ -66,6 +74,47 @@
       "forbidden_paths": [],
       "forbidden_prefixes": [],
       "warning_codes": ["enrichment.partial", "enrichment.failed_noncritical", "enrichment.no_geo_result", "enrichment.no_ti_match", "enrichment.stale_provider_data", "enrichment.low_confidence"]
+    },
+    {
+      "id": "finding-v1",
+      "contract_name": "DetectionFinding",
+      "contract_version": "1.0.0",
+      "stage": "detected",
+      "boundary": "detection_output",
+      "enabled_layers": ["transport", "schema", "business", "security", "output"],
+      "required_paths": [
+        "artifact_type", "schema_version", "finding_id", "tenant_id",
+        "event_ref.tenant_id", "event_ref.event_id", "event_ref.trace_id", "event_ref.root_event_id", "event_ref.occurred_at", "event_ref.schema.name", "event_ref.schema.version",
+        "event_type", "entities", "detected_at", "anomaly_score", "confidence", "severity", "risk", "explanation",
+        "contributing_dimensions", "dimension_scores", "timeline", "rule", "detector", "model_versions",
+        "ioc", "drift_score", "trust_score", "baseline_snapshot", "score_breakdown", "recommendations",
+        "trace", "versions", "validation", "validation.canonical_hash", "validation.schema.fingerprint",
+        "ownership", "attestation", "attestation.canonical_hash", "attestation.schema_fingerprint", "producer", "consumer"
+      ],
+      "forbidden_paths": ["canonical_event", "event", "source_event_id", "suppressed"],
+      "forbidden_prefixes": [],
+      "warning_codes": []
+    },
+    {
+      "id": "incident-v1",
+      "contract_name": "Incident",
+      "contract_version": "1.0.0",
+      "stage": "correlated",
+      "boundary": "correlation_output",
+      "enabled_layers": ["transport", "schema", "business", "security", "output"],
+      "required_paths": [
+        "artifact_type", "schema_version", "incident_id", "tenant_id",
+        "severity", "priority", "confidence", "status", "risk_score",
+        "created_at", "updated_at", "timeline", "finding_refs",
+        "entities", "hosts", "users", "networks", "mitre",
+        "correlation_rule", "recommendations", "attack_chain",
+        "evidence_refs", "event_refs",
+        "trace", "versions", "validation", "validation.canonical_hash", "validation.schema.fingerprint",
+        "ownership", "attestation", "attestation.canonical_hash", "attestation.schema_fingerprint", "producer", "consumer"
+      ],
+      "forbidden_paths": ["canonical_event", "event", "source_event_id", "findings", "embedded_finding"],
+      "forbidden_prefixes": [],
+      "warning_codes": []
     }
   ]
 }

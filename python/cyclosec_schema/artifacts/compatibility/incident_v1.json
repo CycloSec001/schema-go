@@ -1,0 +1,24 @@
+{
+  "artifact": "incident_v1",
+  "canonical_excluded_fields": [
+    "validation",
+    "attestation"
+  ],
+  "compatibility": "BACKWARD_TRANSITIVE",
+  "contract_name": "Incident",
+  "contract_version": "1.0.0",
+  "idl_fingerprint": "2c33672ed363ee5f92d3ed6d940278ad0e68b7097e7437f33ac3227c12ce2cad",
+  "migration": {
+    "breaking_for_released_contracts": false,
+    "from": "platform alignment scaffold",
+    "requires_unpublished_baseline": true,
+    "scaffold_compatible": false,
+    "strategy": "prepare-platform-contract",
+    "to": "1.0.0"
+  },
+  "reader_version_range": "\u003e=1.0.0 \u003c2.0.0",
+  "requires_unpublished_baseline": true,
+  "scaffold_compatible": false,
+  "status": "initial_release",
+  "writer_version_range": "\u003e=1.0.0 \u003c2.0.0"
+}

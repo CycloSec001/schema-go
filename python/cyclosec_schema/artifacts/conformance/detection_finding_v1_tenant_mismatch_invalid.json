@@ -1,0 +1,220 @@
+{
+  "anomaly_score": 65,
+  "artifact_type": "detection_finding",
+  "attestation": {
+    "attested_at": "2026-01-01T00:00:02.12Z",
+    "attestor": {
+      "name": "ade-engine",
+      "version": "1.0.0"
+    },
+    "canonical_hash": "a465504599ae870e3eb3389f6bd480588cd2bf90c69cce9fb68f4e01350cd51f",
+    "ownership_manifest_digest": "a93122c998e380286bba85b527cd04811f9c04f56cdf02f769015a63175e64c5",
+    "profile": "finding-v1",
+    "rule_manifest_digest": "ea26d62b320c5c21b8b2a7f38a190479000f2de3d283dea5290a3219c40e4feb",
+    "schema_fingerprint": "2a2b12eceaf43b9f8a2412c71cd4b6539078aaf061a80d275f9444e3751e9fa6"
+  },
+  "baseline_snapshot": {
+    "captured_at": "2026-01-01T00:00:01Z",
+    "dimensions": [
+      {
+        "baseline_value": 0,
+        "deviation": 5,
+        "name": "process.process_chain",
+        "observed_value": 1,
+        "sample_count": 9007199254740992
+      }
+    ],
+    "window_end": "2026-01-01T00:00:00Z",
+    "window_start": "2025-12-02T00:00:00Z"
+  },
+  "confidence": 0.8,
+  "consumer": {
+    "allowed_services": [
+      "cde-engine"
+    ],
+    "required_contract_version": "1.0.0"
+  },
+  "contributing_dimensions": [
+    "process.process_chain"
+  ],
+  "detected_at": "2026-01-01T00:00:02.12Z",
+  "detector": {
+    "model_version": "ade-statistical-v1",
+    "name": "cyclosec-ade",
+    "service_version": "1.0.0"
+  },
+  "dimension_scores": {
+    "process.process_chain": 5
+  },
+  "drift_score": 0.2,
+  "entities": {
+    "destination_ip": "203.0.113.10",
+    "destination_port": 443,
+    "endpoint_id": "endpoint-conformance",
+    "hostname": "host-conformance",
+    "parent_process_id": "parent-process-conformance",
+    "parent_process_name": "parent.exe",
+    "process_id": "process-conformance",
+    "process_name": "conformance.exe",
+    "session_id": "session-conformance",
+    "source_ip": "192.0.2.10",
+    "user_id": "user-conformance"
+  },
+  "event_ref": {
+    "event_id": "018f5e5c-1f5f-7000-8000-000000000002",
+    "occurred_at": "2026-01-01T00:00:00Z",
+    "root_event_id": "018f5e5c-1f5f-7000-8000-000000000002",
+    "schema": {
+      "name": "UnifiedEvent",
+      "version": "2.1.0"
+    },
+    "tenant_id": "tenant-conformance",
+    "trace_id": "018f5e5c-1f5f-7000-8000-000000000003"
+  },
+  "event_type": "process_execution",
+  "explanation": "A previously unseen process chain exceeded its bounded baseline (Δ).",
+  "finding_id": "018f5e5c-1f5f-7000-8000-000000000004",
+  "ioc": {
+    "details": [
+      {
+        "confidence": 0.9,
+        "source": "cyclosec-threat-intel",
+        "type": "ipv4",
+        "value": "203.0.113.10"
+      }
+    ],
+    "matched": true
+  },
+  "model_versions": [
+    {
+      "name": "ade-statistical",
+      "version": "1.0.0"
+    },
+    {
+      "name": "baseline",
+      "version": "2026.01"
+    }
+  ],
+  "ownership": {
+    "authorized_producer": "ade-engine",
+    "immutable": true,
+    "owner": "ade",
+    "policy_version": "2.1.0"
+  },
+  "producer": {
+    "produced_at": "2026-01-01T00:00:02.12Z",
+    "profile": "finding-v1",
+    "service": {
+      "name": "ade-engine",
+      "version": "1.0.0"
+    }
+  },
+  "recommendations": [
+    {
+      "action": "Review the referenced process chain.",
+      "id": "review-process-chain",
+      "priority": 50
+    }
+  ],
+  "risk": {
+    "factors": [
+      {
+        "contribution": 5,
+        "name": "process_chain"
+      }
+    ],
+    "level": "medium",
+    "score": 65
+  },
+  "rule": {
+    "id": "ADE-PROCESS-CHAIN-001",
+    "mitre": [
+      {
+        "confidence": 0.8,
+        "framework": "MITRE_ATTACK",
+        "framework_version": "15.1",
+        "matrix": "enterprise",
+        "tactic": {
+          "id": "TA0002",
+          "name": "Execution"
+        },
+        "technique": {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter"
+        }
+      }
+    ],
+    "name": "Unseen process chain",
+    "tags": [
+      "ade",
+      "process"
+    ],
+    "type": "behavioral",
+    "version": "1.0.0"
+  },
+  "schema_version": "1.0.0",
+  "score_breakdown": {
+    "epsilon": 1e-7,
+    "ioc_signal": 0.9,
+    "negative_zero": -0,
+    "weighted_deviation": 5
+  },
+  "severity": "high",
+  "tenant_id": "tenant-other",
+  "timeline": [
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "entity_refs": [
+        "process-conformance"
+      ],
+      "kind": "source_event",
+      "summary": "Referenced event occurred."
+    },
+    {
+      "at": "2026-01-01T00:00:02.12Z",
+      "entity_refs": [
+        "process-conformance",
+        "user-conformance"
+      ],
+      "kind": "detection",
+      "summary": "ADE produced the finding."
+    }
+  ],
+  "trace": {
+    "parent_span_id": "ade-input-span",
+    "root_event_id": "018f5e5c-1f5f-7000-8000-000000000002",
+    "span_id": "ade-detection-span",
+    "trace_id": "018f5e5c-1f5f-7000-8000-000000000003"
+  },
+  "trust_score": 85,
+  "validation": {
+    "canonical_hash": "a465504599ae870e3eb3389f6bd480588cd2bf90c69cce9fb68f4e01350cd51f",
+    "issues": [],
+    "normalizations": [],
+    "profile": "finding-v1",
+    "schema": {
+      "fingerprint": "2a2b12eceaf43b9f8a2412c71cd4b6539078aaf061a80d275f9444e3751e9fa6",
+      "name": "DetectionFinding",
+      "version": "1.0.0"
+    },
+    "status": "valid",
+    "validated_at": "2026-01-01T00:00:02.12Z",
+    "validator": {
+      "name": "ade-engine",
+      "version": "1.0.0"
+    },
+    "warnings": []
+  },
+  "versions": {
+    "artifact": {
+      "bundle_version": "2.1.0",
+      "contract_name": "DetectionFinding",
+      "contract_version": "1.0.0",
+      "generator_version": "0.3.0",
+      "idl_fingerprint": "2c33672ed363ee5f92d3ed6d940278ad0e68b7097e7437f33ac3227c12ce2cad",
+      "taxonomy_version": "2.1.0"
+    },
+    "detection_version": "1.0.0",
+    "validation_rules_version": "2.1.0"
+  }
+}

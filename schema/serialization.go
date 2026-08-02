@@ -16,9 +16,9 @@ type Serializer[T any] interface {
 	Unmarshal([]byte) (T, error)
 }
 
-// CanonicalSerializer supplies the frozen deterministic bytes for a semantic
-// value. No implementation is provided until canonical JSON is approved and
-// covered by cross-language conformance fixtures.
+// CanonicalSerializer supplies frozen deterministic bytes for a semantic value.
+// Implementations exist only for contracts whose canonical coverage is approved
+// and covered by cross-language conformance fixtures.
 type CanonicalSerializer[T any] interface {
 	CanonicalBytes(T) ([]byte, error)
 }

@@ -1890,7 +1890,9 @@
                 "agent-v2",
                 "ingress-v2",
                 "parsed-v2",
-                "enriched-v2"
+                "enriched-v2",
+                "finding-v1",
+                "incident-v1"
               ]
             }
           },

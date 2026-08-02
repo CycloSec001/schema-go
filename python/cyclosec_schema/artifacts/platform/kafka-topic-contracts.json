@@ -1,0 +1,86 @@
+{
+  "bundle_version": "2.1.0",
+  "idl_fingerprint": "2c33672ed363ee5f92d3ed6d940278ad0e68b7097e7437f33ac3227c12ce2cad",
+  "topics": [
+    {
+      "artifact_type": "detection_finding",
+      "bundle_version": "2.1.0",
+      "canonical_excluded_fields": [
+        "validation",
+        "attestation"
+      ],
+      "compatibility": "BACKWARD_TRANSITIVE",
+      "consumers": [
+        "cde-engine"
+      ],
+      "contract_name": "DetectionFinding",
+      "contract_version": "1.0.0",
+      "generated_artifacts": {
+        "avro": "generated/avro/detection_finding_v1.avsc",
+        "docs": "generated/docs/detection_finding_v1.md",
+        "json_schema": "generated/json-schema/detection_finding_v1.schema.json"
+      },
+      "headers": [
+        "content-type",
+        "schema-id",
+        "schema-version",
+        "trace-id",
+        "tenant-id",
+        "producer"
+      ],
+      "key_fields": [
+        "tenant_id",
+        "event_ref.event_id"
+      ],
+      "name": "cyclosec.detection.findings.v1",
+      "producer": "ade-engine",
+      "registry_subject": "cyclosec.detection.findings.v1",
+      "serialization": [
+        "JSON",
+        "AVRO"
+      ],
+      "validation_profile": "finding-v1"
+    },
+    {
+      "artifact_type": "incident",
+      "bundle_version": "2.1.0",
+      "canonical_excluded_fields": [
+        "validation",
+        "attestation"
+      ],
+      "compatibility": "BACKWARD_TRANSITIVE",
+      "consumers": [
+        "ai-engine",
+        "decision-engine",
+        "storage-consumer"
+      ],
+      "contract_name": "Incident",
+      "contract_version": "1.0.0",
+      "generated_artifacts": {
+        "avro": "generated/avro/incident_v1.avsc",
+        "docs": "generated/docs/incident_v1.md",
+        "json_schema": "generated/json-schema/incident_v1.schema.json"
+      },
+      "headers": [
+        "content-type",
+        "schema-id",
+        "schema-version",
+        "trace-id",
+        "tenant-id",
+        "producer"
+      ],
+      "key_fields": [
+        "tenant_id",
+        "incident_id"
+      ],
+      "name": "cyclosec.incidents.v1",
+      "producer": "cde-engine",
+      "registry_subject": "cyclosec.incidents.v1",
+      "serialization": [
+        "JSON",
+        "AVRO"
+      ],
+      "validation_profile": "incident-v1"
+    }
+  ]
+}

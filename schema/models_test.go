@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"os"
 	"reflect"
 	"strings"
 	"testing"
@@ -128,6 +129,10 @@ func TestAllGeneratedModelTypesAreJSONSerializable(t *testing.T) {
 		MITREMapping{}, MITREItem{}, ThreatIndicator{}, BehaviorEnrichment{}, RiskEnrichment{}, RiskFactor{}, EnrichmentRun{}, ValidationMetadata{}, ValidatorMetadata{},
 		SchemaMetadata{}, ValidationIssue{}, NormalizationRecord{}, IngestBatchV2{}, TenantClaim{}, AgentClaim{}, BatchSignature{}, IngestAcknowledgementV2{}, EventResult{},
 		ValidationError{}, ValidationWarning{}, ValidationResult{}, RuleManifestMetadata{}, TaxonomyMetadata{}, LayerOutcome{}, ValidationNormalizationRecord{}, ArtifactMetadata{}, ValidationSummary{}, RegistrySchema{},
+		FindingReference{}, IncidentEntitySummary{}, IncidentHostSummary{}, IncidentUserSummary{}, IncidentNetworkSummary{},
+		IncidentTimelineEntry{}, IncidentCorrelationRule{}, IncidentRecommendation{}, AttackChainStep{}, EvidenceReference{},
+		IncidentTraceMetadata{}, IncidentVersionMetadata{}, IncidentOwnershipMetadata{}, IncidentAttestationMetadata{},
+		IncidentProducerMetadata{}, IncidentConsumerMetadata{}, IncidentV1{},
 	}
 	for _, model := range models {
 		t.Run(reflect.TypeOf(model).Name(), func(t *testing.T) {
@@ -191,5 +196,227 @@ func TestFrozenKafkaHeaders(t *testing.T) {
 	want := [6]KafkaHeaderName{KafkaHeaderContentType, KafkaHeaderSchemaID, KafkaHeaderSchemaVersion, KafkaHeaderTraceID, KafkaHeaderTenantID, KafkaHeaderProducer}
 	if got := CanonicalKafkaHeaderNames(); got != want {
 		t.Fatalf("header allow-list mismatch: %v", got)
+	}
+}
+
+func completeIncident() IncidentV1 {
+	now := time.Date(2026, 8, 1, 12, 0, 0, 0, time.UTC)
+	return IncidentV1{
+		ArtifactType:  "incident",
+		SchemaVersion: IncidentV1Version,
+		IncidentID:    UUID("018f5e5c-1f5f-7000-8000-000000000020"),
+		TenantID:      TenantID("tenant-1"),
+		Severity:      IncidentSeverityHigh,
+		Priority:      IncidentPriorityP2,
+		Confidence:    0.82,
+		Status:        IncidentStatusInvestigating,
+		RiskScore:     72,
+		CreatedAt:     now,
+		UpdatedAt:     now,
+		Timeline: []IncidentTimelineEntry{{
+			At: now, Kind: "finding_detected", Summary: "Initial anomaly detected",
+		}},
+		FindingRefs: []FindingReference{{
+			FindingID: UUID("018f5e5c-1f5f-7000-8000-000000000010"), TenantID: TenantID("tenant-1"),
+			DetectedAt: now, Severity: FindingSeverityHigh, Confidence: 0.8,
+			RuleName: "anomaly-v1", Schema: ContractMetadata{Name: "DetectionFinding", Version: "1.0.0"},
+		}},
+		Entities: []IncidentEntitySummary{{
+			ID: "user-1", Type: EntityTypeUser, FirstSeen: now, LastSeen: now, FindingCount: 1,
+		}},
+		Hosts: []IncidentHostSummary{{
+			Hostname: "host-1", FindingCount: 1, FirstSeen: now, LastSeen: now,
+		}},
+		Users: []IncidentUserSummary{{
+			UserID: "user-1", FindingCount: 1, FirstSeen: now, LastSeen: now,
+		}},
+		Networks: []IncidentNetworkSummary{{}},
+		MITRE: []MITREMapping{{
+			Framework: "MITRE_ATTACK", FrameworkVersion: "14.0",
+			Tactic: MITREItem{ID: "TA0001"}, Technique: MITREItem{ID: "T1566"},
+		}},
+		CorrelationRule: IncidentCorrelationRule{
+			ID: "cr-1", Name: "Multi-Stage", Version: "1.0.0", Type: "correlation", Tags: []string{"lateral"},
+		},
+		Recommendations: []IncidentRecommendation{{
+			ID: "rec-1", Action: "Isolate host", Priority: 1,
+		}},
+		AttackChain: []AttackChainStep{{
+			Order: 1, TacticID: "TA0001", TechniqueID: "T1566",
+			FindingRefs: []UUID{UUID("018f5e5c-1f5f-7000-8000-000000000010")}, Confidence: 0.85,
+		}},
+		EvidenceRefs: []EvidenceReference{{
+			Type: "network_capture", ID: "pcap-001", CapturedAt: now,
+		}},
+		EventRefs: []EventReference{{
+			TenantID: TenantID("tenant-1"), EventID: UUID("018f5e5c-1f5f-7000-8000-000000000002"),
+			TraceID: TraceID("trace-1"), RootEventID: UUID("018f5e5c-1f5f-7000-8000-000000000002"),
+			OccurredAt: now, Schema: ContractMetadata{Name: "UnifiedEvent", Version: "2.1.0"},
+		}},
+		Trace: IncidentTraceMetadata{TraceID: TraceID("trace-incident-1")},
+		Versions: IncidentVersionMetadata{
+			Artifact: ArtifactMetadata{
+				ContractName: "Incident", ContractVersion: IncidentV1Version,
+				BundleVersion: BundleVersion, TaxonomyVersion: TaxonomyVersion,
+				GeneratorVersion: GeneratorVersion, IDLFingerprint: IDLFingerprint,
+			}, CorrelationVersion: "1.0.0", ValidationRulesVersion: "2.1.0",
+		},
+		Validation: ValidationMetadata{
+			Status: ValidationStatusValid, Profile: ValidationProfileIncidentV1, ValidatedAt: now,
+			Validator: ValidatorMetadata{Name: "fixture", Version: "1.0.0"},
+			Schema:    SchemaMetadata{Name: "Incident", Version: IncidentV1Version, Fingerprint: IDLFingerprint},
+			Issues:    []ValidationIssue{}, Warnings: []IssueCode{}, Normalizations: []NormalizationRecord{},
+			CanonicalHash: SHA256Digest(strings.Repeat("c", 64)),
+		},
+		Ownership: IncidentOwnershipMetadata{
+			Owner: "cde", PolicyVersion: "1.0.0", AuthorizedProducer: "cde-engine", Immutable: true,
+		},
+		Attestation: IncidentAttestationMetadata{
+			Profile: ValidationProfileIncidentV1, AttestedAt: now,
+			Attestor:      ValidatorMetadata{Name: "fixture", Version: "1.0.0"},
+			CanonicalHash: SHA256Digest(strings.Repeat("c", 64)), SchemaFingerprint: IDLFingerprint,
+			RuleManifestDigest:      SHA256Digest(strings.Repeat("d", 64)),
+			OwnershipManifestDigest: SHA256Digest(strings.Repeat("e", 64)),
+		},
+		Producer: IncidentProducerMetadata{
+			Service: ServiceMetadata{Name: "cde-engine", Version: "1.0.0"}, ProducedAt: now, Profile: ValidationProfileIncidentV1,
+		},
+		Consumer: IncidentConsumerMetadata{
+			AllowedServices: []string{"ai-engine", "decision-engine", "storage-consumer"}, RequiredContractVersion: IncidentV1Version,
+		},
+	}
+}
+
+func TestIncidentV1StrictJSONRoundTrip(t *testing.T) {
+	codec := JSONSerializer[IncidentV1]{}
+	want := completeIncident()
+	data, err := codec.Marshal(want)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, root := range []string{`"incident_id"`, `"tenant_id"`, `"severity"`, `"finding_refs"`, `"attack_chain"`, `"validation"`, `"ownership"`, `"attestation"`} {
+		if !bytes.Contains(data, []byte(root)) {
+			t.Fatalf("missing required root %s in IncidentV1", root)
+		}
+	}
+	got, err := codec.Unmarshal(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("IncidentV1 round trip mismatch")
+	}
+}
+
+func TestIncidentV1RegistrySubjectAndVersion(t *testing.T) {
+	if IncidentV1Subject != "cyclosec.incidents.v1" {
+		t.Fatalf("unexpected incident subject: %s", IncidentV1Subject)
+	}
+	if IncidentV1Version != SemanticVersion("1.0.0") {
+		t.Fatalf("unexpected incident version: %s", IncidentV1Version)
+	}
+}
+
+func TestIncidentV1GeneratedContractKafkaAndCanonical(t *testing.T) {
+	payload, err := os.ReadFile("../generated/conformance/incident_v1_valid.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	canonicalFixture, err := os.ReadFile("../generated/conformance/incident_v1_canonical.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var canonical struct {
+		Hash  SHA256Digest `json:"canonical_sha256"`
+		Bytes string       `json:"canonical_utf8"`
+	}
+	if err := json.Unmarshal(canonicalFixture, &canonical); err != nil {
+		t.Fatal(err)
+	}
+	incident, err := ParseIncidentV1JSON(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	canonicalBytes, err := CanonicalIncidentV1Bytes(incident)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(canonicalBytes) != canonical.Bytes {
+		t.Fatalf("canonical IncidentV1 bytes changed\nwant %s\n got %s", canonical.Bytes, canonicalBytes)
+	}
+	canonicalHash, err := CanonicalIncidentV1Hash(incident)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if canonicalHash != canonical.Hash || incident.Validation.CanonicalHash != canonical.Hash {
+		t.Fatalf("canonical hash mismatch: fixture=%s generated=%s validation=%s", canonical.Hash, canonicalHash, incident.Validation.CanonicalHash)
+	}
+	descriptor := RegistrySchema{
+		SchemaID: 43, Subject: IncidentV1Subject, Format: SerializationFormatJSON, ContentType: MediaType("application/json"),
+		ContractName: "Incident", ContractVersion: IncidentV1Version, BundleVersion: BundleVersion, ArtifactType: IncidentV1ArtifactType,
+		IDLFingerprint: IDLFingerprint, ArtifactFingerprint: IncidentV1GeneratedSchemaFingerprint,
+		GeneratorVersion: GeneratorVersion, TaxonomyVersion: TaxonomyVersion, Compatibility: CompatibilityModeBackwardTransitive,
+		ApprovalReference: "docs/incident_v1.md", BuildProvenance: "schemac/0.3.0",
+		ReaderVersionRange: ">=1.0.0 <2.0.0", WriterVersionRange: ">=1.0.0 <2.0.0",
+		ValidationProfile: ValidationProfileIncidentV1, ValidationProfileDigest: IncidentV1ProfileManifestDigest,
+		OwnershipPolicy: "incident-v1", OwnershipManifestDigest: IncidentV1OwnershipManifestDigest,
+		OwnershipDigestSource: "runtime:ownership/ownership.cyschema.yaml",
+		RuleSet:               "incident-v1", RuleManifestDigest: IncidentV1RuleManifestDigest,
+		RuleDigestSource: "runtime:rules/validation_rules.cyschema.yaml",
+		Topic:            IncidentV1Topic, KeyFields: []string{"tenant_id", "incident_id"},
+		CanonicalExcludedFields: IncidentV1CanonicalExcludedFields(), RequiresUnpublishedSubject: true,
+	}
+	record, err := BuildIncidentV1KafkaRecord(incident, descriptor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if record.Topic != IncidentV1Topic || string(record.Key) != "tenant-conformance:018f5e5c-1f5f-7000-8000-000000000006" {
+		t.Fatalf("unexpected incident Kafka record: %+v", record)
+	}
+	if err := VerifyIncidentV1Attestation(incident, IncidentV1AttestationContext{
+		Topic: record.Topic, Key: record.Key, Headers: record.Headers, Schema: descriptor,
+		TrustedProducers: map[string]bool{"cde-engine": true},
+	}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestIncidentV1EnumValues(t *testing.T) {
+	for _, tc := range []struct {
+		typeName string
+		value    string
+		want     bool
+	}{
+		{"IncidentSeverity", "high", true},
+		{"IncidentSeverity", "unknown", false},
+		{"IncidentPriority", "p1", true},
+		{"IncidentPriority", "p5", false},
+		{"IncidentStatus", "investigating", true},
+		{"IncidentStatus", "cancelled", false},
+		{"ValidationProfile", "incident-v1", true},
+		{"ValidationBoundary", "correlation_output", true},
+		{"PipelineStage", "correlated", true},
+	} {
+		if got := IsKnownValue(tc.typeName, tc.value); got != tc.want {
+			t.Errorf("IsKnownValue(%q, %q) = %v, want %v", tc.typeName, tc.value, got, tc.want)
+		}
+	}
+}
+
+func TestIncidentV1CompatibilityNoEmbeddedFindings(t *testing.T) {
+	codec := JSONSerializer[IncidentV1]{}
+	incident := completeIncident()
+	data, err := codec.Marshal(incident)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(data, []byte(`"finding":`)) || bytes.Contains(data, []byte(`"event":`)) {
+		t.Fatal("IncidentV1 must reference only, not embed findings or events")
+	}
+	if !bytes.Contains(data, []byte(`"finding_refs":`)) {
+		t.Fatal("IncidentV1 must contain finding_refs")
+	}
+	if !bytes.Contains(data, []byte(`"event_refs":`)) {
+		t.Fatal("IncidentV1 must contain event_refs")
 	}
 }

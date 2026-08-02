@@ -1,24 +1,33 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Mapping
 
+from cyclosec_schema._detection_finding_v1_generated import (
+    DETECTION_FINDING_V1_TOPIC,
+    DetectionFindingV1GeneratedError,
+    build_detection_finding_kafka_record,
+)
+from cyclosec_schema._incident_v1_generated import (
+    INCIDENT_V1_TOPIC,
+    IncidentV1GeneratedError,
+    build_incident_kafka_record,
+)
 from cyclosec_schema.models import (
     DEAD_LETTER_SCHEMA_VERSION,
-    FINDING_SCHEMA_VERSION,
     DeadLetterIssue,
     DeadLetterRecordV1,
     DeadLetterSchema,
     DeadLetterSource,
     DetectionFindingV1,
+    IncidentV1,
     ServiceMetadata,
 )
 from cyclosec_schema.registry import RegistrySchemaDescriptor
-from cyclosec_schema.validation import validate_dead_letter_record, validate_detection_finding
+from cyclosec_schema.validation import validate_dead_letter_record
 
 CANONICAL_HEADER_NAMES = (
     "content-type",
@@ -28,7 +37,8 @@ CANONICAL_HEADER_NAMES = (
     "tenant-id",
     "producer",
 )
-FINDING_TOPIC = "cyclosec.detection.findings.v1"
+FINDING_TOPIC = DETECTION_FINDING_V1_TOPIC
+INCIDENT_TOPIC = INCIDENT_V1_TOPIC
 DEAD_LETTER_TOPIC = "cyclosec.dlq.ade.v1"
 SECURITY_QUARANTINE_TOPIC = "cyclosec.quarantine.security.v1"
 OPERATIONAL_QUARANTINE_TOPIC = "cyclosec.quarantine.operational.v1"
@@ -76,26 +86,46 @@ def build_finding_record(
     producer: str = "ade-engine",
     topic: str = FINDING_TOPIC,
 ) -> KafkaRecord:
-    validate_detection_finding(finding)
-    if (
-        descriptor.subject != "cyclosec.detection-finding-v1"
-        or descriptor.contract_name != "DetectionFinding"
-        or descriptor.contract_version != FINDING_SCHEMA_VERSION
-        or descriptor.content_type != "application/json"
-    ):
-        raise KafkaContractError("Registry descriptor does not identify DetectionFindingV1")
-    value = finding.model_dump_json(by_alias=True, exclude_none=True).encode("utf-8")
+    if topic != FINDING_TOPIC:
+        raise KafkaContractError("DetectionFindingV1 topic is fixed by the Kafka transport contract")
+    if descriptor.content_type != "application/json":
+        raise KafkaContractError("Registry descriptor is not the JSON DetectionFindingV1 binding")
+    if producer != finding.producer.service.name:
+        raise KafkaContractError("producer does not match generated finding metadata")
+    try:
+        generated = build_detection_finding_kafka_record(finding, descriptor)
+    except DetectionFindingV1GeneratedError as exc:
+        raise KafkaContractError(str(exc)) from exc
     return KafkaRecord(
-        topic=topic,
-        key=f"{finding.tenant_id}:{finding.event_ref.event_id}".encode("utf-8"),
-        value=value,
-        headers=_headers(
-            descriptor=descriptor,
-            version=FINDING_SCHEMA_VERSION,
-            trace_id=finding.event_ref.trace_id,
-            tenant_id=finding.tenant_id,
-            producer=producer,
-        ),
+        topic=generated.topic,
+        key=generated.key,
+        value=generated.value,
+        headers=list(generated.headers),
+    )
+
+
+def build_incident_record(
+    incident: IncidentV1,
+    *,
+    descriptor: RegistrySchemaDescriptor,
+    producer: str = "cde-engine",
+    topic: str = INCIDENT_TOPIC,
+) -> KafkaRecord:
+    if topic != INCIDENT_TOPIC:
+        raise KafkaContractError("IncidentV1 topic is fixed by the Kafka transport contract")
+    if descriptor.content_type != "application/json":
+        raise KafkaContractError("Registry descriptor is not the JSON IncidentV1 binding")
+    if producer != incident.producer.service.name:
+        raise KafkaContractError("producer does not match generated incident metadata")
+    try:
+        generated = build_incident_kafka_record(incident, descriptor)
+    except IncidentV1GeneratedError as exc:
+        raise KafkaContractError(str(exc)) from exc
+    return KafkaRecord(
+        topic=generated.topic,
+        key=generated.key,
+        value=generated.value,
+        headers=list(generated.headers),
     )
 
 

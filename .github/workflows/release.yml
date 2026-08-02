@@ -7,10 +7,18 @@ on:
   workflow_dispatch:
     inputs:
       publish_registry:
-        description: Publish generated JSON schemas to Schema Registry
+        description: Publish generated schemas to Schema Registry
         required: true
         default: false
         type: boolean
+      registry_format:
+        description: Physical schema format to publish
+        required: true
+        default: JSON
+        type: choice
+        options:
+          - JSON
+          - AVRO
 
 permissions:
   contents: read
@@ -28,12 +36,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: go generate ./...
       - run: go run ./cmd/schemac --check
+      - run: go generate ./...
+      - name: Verify generated tree is clean
+        run: |
+          git diff --exit-code -- .
+          if [ -n "$(git status --porcelain=v1)" ]; then
+            git status --short
+            exit 1
+          fi
       - run: go test ./...
       - run: python -m pip install ./python[test] build
       - run: PYTHONPATH=python pytest -q python/tests
+      - run: python scripts/register_schemas.py --format JSON --dry-run
+      - run: python scripts/register_schemas.py --format AVRO --dry-run
       - run: python -m build python
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyclosec-schema-generated
+          path: generated/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: cyclosec-schema-python
@@ -70,7 +92,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python scripts/register_schemas.py --format JSON
+      - uses: actions/download-artifact@v4
+        with:
+          name: cyclosec-schema-generated
+          path: generated
+      - run: python scripts/register_schemas.py --format '${{ inputs.registry_format }}' --subject cyclosec.detection.findings.v1 --subject cyclosec.incidents.v1
         env:
           CYCLOSEC_SCHEMA_REGISTRY_URL: ${{ secrets.CYCLOSEC_SCHEMA_REGISTRY_URL }}
           CYCLOSEC_SCHEMA_REGISTRY_TOKEN: ${{ secrets.CYCLOSEC_SCHEMA_REGISTRY_TOKEN }}

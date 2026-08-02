@@ -33,16 +33,44 @@ type scalarDef struct {
 	Base string `json:"base"`
 }
 
+type artifactDef struct {
+	Name                       string   `json:"name"`
+	Root                       string   `json:"root"`
+	ContractName               string   `json:"contract_name"`
+	ContractVersion            string   `json:"contract_version"`
+	Subject                    string   `json:"subject"`
+	Topic                      string   `json:"topic"`
+	KeyFields                  []string `json:"key_fields"`
+	ArtifactType               string   `json:"artifact_type"`
+	ValidationProfile          string   `json:"validation_profile"`
+	CanonicalExcludedFields    []string `json:"canonical_excluded_fields"`
+	ApprovalReference          string   `json:"approval_reference"`
+	BuildProvenance            string   `json:"build_provenance"`
+	ReaderVersionRange         string   `json:"reader_version_range"`
+	WriterVersionRange         string   `json:"writer_version_range"`
+	OwnershipPolicy            string   `json:"ownership_policy"`
+	RuleSet                    string   `json:"rule_set"`
+	RequiresUnpublishedSubject bool     `json:"requires_unpublished_subject"`
+}
+
 type idl struct {
-	Contract         string      `json:"contract"`
-	Version          string      `json:"version"`
-	BundleVersion    string      `json:"bundle_version"`
-	TaxonomyVersion  string      `json:"taxonomy_version"`
-	GeneratorVersion string      `json:"generator_version"`
-	Package          string      `json:"package"`
-	Scalars          []scalarDef `json:"scalars"`
-	Types            []typeDef   `json:"types"`
-	Values           []valueDef  `json:"values"`
+	Contract         string        `json:"contract"`
+	Version          string        `json:"version"`
+	BundleVersion    string        `json:"bundle_version"`
+	TaxonomyVersion  string        `json:"taxonomy_version"`
+	GeneratorVersion string        `json:"generator_version"`
+	Package          string        `json:"package"`
+	Artifacts        []artifactDef `json:"artifacts"`
+	NormativeSources []string      `json:"normative_sources"`
+	Scalars          []scalarDef   `json:"scalars"`
+	Types            []typeDef     `json:"types"`
+	Values           []valueDef    `json:"values"`
+}
+
+type governanceSources struct {
+	Profiles  []byte
+	Rules     []byte
+	Ownership []byte
 }
 
 func main() {
@@ -56,9 +84,16 @@ func main() {
 	var spec idl
 	must(json.Unmarshal(source, &spec))
 	must(validate(spec))
+	governance := governanceSources{}
+	governance.Profiles, err = os.ReadFile(filepath.Join(root, "profiles", "profiles.cyschema.yaml"))
+	must(err)
+	governance.Rules, err = os.ReadFile(filepath.Join(root, "rules", "validation_rules.cyschema.yaml"))
+	must(err)
+	governance.Ownership, err = os.ReadFile(filepath.Join(root, "ownership", "ownership.cyschema.yaml"))
+	must(err)
 	generated, err := render(spec, source)
 	must(err)
-	outputs, err := renderAdditionalArtifacts(spec, source)
+	outputs, err := renderAdditionalArtifacts(spec, source, governance)
 	must(err)
 	outputs[filepath.Join("schema", "model.gen.go")] = generated
 	if *check {
@@ -96,7 +131,7 @@ func findRoot() (string, error) {
 }
 
 func validate(spec idl) error {
-	if spec.Contract == "" || spec.Version == "" || spec.BundleVersion == "" || spec.TaxonomyVersion == "" || spec.GeneratorVersion == "" || spec.Package == "" || len(spec.Types) == 0 {
+	if spec.Contract == "" || spec.Version == "" || spec.BundleVersion == "" || spec.TaxonomyVersion == "" || spec.GeneratorVersion == "" || spec.Package == "" || len(spec.Artifacts) == 0 || len(spec.Types) == 0 {
 		return fmt.Errorf("incomplete semantic IDL")
 	}
 	seen := map[string]bool{}
@@ -145,7 +180,59 @@ func validate(spec idl) error {
 			}
 		}
 	}
+	artifactNames := map[string]bool{}
+	artifactRoots := map[string]bool{}
+	artifactSubjects := map[string]bool{}
+	for _, artifact := range spec.Artifacts {
+		if artifact.Name == "" || artifact.Root == "" || artifact.ContractName == "" || artifact.ContractVersion == "" || artifact.Subject == "" || artifact.ApprovalReference == "" || artifact.BuildProvenance == "" || artifact.ReaderVersionRange == "" || artifact.WriterVersionRange == "" || artifact.OwnershipPolicy == "" || artifact.RuleSet == "" {
+			return fmt.Errorf("incomplete artifact metadata for %q", artifact.Name)
+		}
+		if artifactNames[artifact.Name] || artifactRoots[artifact.Root] || artifactSubjects[artifact.Subject] {
+			return fmt.Errorf("duplicate artifact identity for %q", artifact.Name)
+		}
+		if !seen[artifact.Root] {
+			return fmt.Errorf("unknown artifact root %q", artifact.Root)
+		}
+		artifactNames[artifact.Name] = true
+		artifactRoots[artifact.Root] = true
+		artifactSubjects[artifact.Subject] = true
+		for _, path := range append(append([]string{}, artifact.KeyFields...), artifact.CanonicalExcludedFields...) {
+			if !artifactFieldPathExists(spec, artifact.Root, path) {
+				return fmt.Errorf("unknown field path %q in artifact %s", path, artifact.Name)
+			}
+		}
+		if artifact.Topic != "" && len(artifact.KeyFields) == 0 {
+			return fmt.Errorf("Kafka artifact %s has no key fields", artifact.Name)
+		}
+	}
 	return nil
+}
+
+func artifactFieldPathExists(spec idl, root, path string) bool {
+	types := make(map[string]typeDef, len(spec.Types))
+	for _, typ := range spec.Types {
+		types[typ.Name] = typ
+	}
+	current := root
+	for _, part := range strings.Split(path, ".") {
+		typ, exists := types[current]
+		if !exists {
+			return false
+		}
+		found := false
+		for _, raw := range typ.Fields {
+			if raw[2].(string) != part {
+				continue
+			}
+			current = strings.TrimSuffix(strings.TrimSuffix(raw[1].(string), "[]"), "?")
+			found = true
+			break
+		}
+		if !found {
+			return false
+		}
+	}
+	return true
 }
 
 func isKnownSemanticType(semantic string, definitions map[string]bool) bool {

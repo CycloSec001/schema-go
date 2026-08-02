@@ -25,5 +25,97 @@
     "medium_max_exclusive": 70,
     "high_max_exclusive": 90,
     "critical_max_inclusive": 100
+  },
+  "finding": {
+    "identity": {
+      "artifact_type": "detection_finding",
+      "schema_version": "1.0.0",
+      "owner": "ade",
+      "producer": "ade-engine",
+      "consumer": "cde-engine"
+    },
+    "limits": {
+      "max_bytes": 65536,
+      "explanation_bytes": 4096,
+      "timeline_items": 128,
+      "tag_items": 64,
+      "mitre_items": 64,
+      "model_versions": 32,
+      "baseline_dimensions": 128,
+      "ioc_details": 128,
+      "recommendations": 32
+    },
+    "ranges": {
+      "score": {"min": 0, "max": 100},
+      "confidence": {"min": 0, "max": 1},
+      "drift": {"min": 0, "max": 1},
+      "trust": {"min": 0, "max": 100}
+    },
+    "severity_cutoffs": {
+      "medium": 30,
+      "high": 55,
+      "critical": 75
+    },
+    "integrity": {
+      "tenant_event_ref_match": true,
+      "canonical_hash_required": true,
+      "canonical_hash_match": true,
+      "schema_fingerprint_required": true,
+      "ownership_required": true,
+      "ownership_policy_match": true,
+      "attestation_required": true,
+      "attestation_hash_match": true,
+      "attestation_schema_fingerprint_match": true,
+      "producer_required": true,
+      "producer_header_match": true,
+      "consumer_required": true,
+      "consumer_authorized": true
+    }
+  },
+  "incident": {
+    "identity": {
+      "artifact_type": "incident",
+      "schema_version": "1.0.0",
+      "owner": "cde",
+      "producer": "cde-engine",
+      "consumer": "ai-engine"
+    },
+    "limits": {
+      "max_bytes": 131072,
+      "timeline_items": 256,
+      "finding_refs": 512,
+      "entity_summaries": 256,
+      "host_summaries": 128,
+      "user_summaries": 128,
+      "network_summaries": 128,
+      "mitre_items": 64,
+      "recommendations": 64,
+      "attack_chain_steps": 64,
+      "evidence_refs": 256,
+      "event_refs": 512
+    },
+    "ranges": {
+      "confidence": {"min": 0, "max": 1},
+      "risk_score": {"min": 0, "max": 100}
+    },
+    "severity_cutoffs": {
+      "medium": 30,
+      "high": 55,
+      "critical": 75
+    },
+    "integrity": {
+      "canonical_hash_required": true,
+      "canonical_hash_match": true,
+      "schema_fingerprint_required": true,
+      "ownership_required": true,
+      "ownership_policy_match": true,
+      "attestation_required": true,
+      "attestation_hash_match": true,
+      "attestation_schema_fingerprint_match": true,
+      "producer_required": true,
+      "producer_header_match": true,
+      "consumer_required": true,
+      "consumer_authorized": true
+    }
   }
 }

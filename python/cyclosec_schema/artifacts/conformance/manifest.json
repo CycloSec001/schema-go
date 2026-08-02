@@ -5,26 +5,56 @@
       "expected": "valid",
       "name": "dead_letter_record_v1_valid",
       "path": "generated/conformance/dead_letter_record_v1_valid.json",
-      "sha256": "c040d667748f4c2502b90602c41de80bcb9d4b4fabc5a985b3d13063cbfe1e33"
+      "sha256": "4b90863b680f74b41bbcf5c8194ef1a89b49a884ff983c794cd487defdafc0cd"
+    },
+    {
+      "expected": "metadata",
+      "name": "detection_finding_v1_canonical",
+      "path": "generated/conformance/detection_finding_v1_canonical.json",
+      "sha256": "8581efa29452bc619c4efba313e066b193a0a5f7a5413b1cd1f0725ba98d28b9"
+    },
+    {
+      "expected": "invalid",
+      "name": "detection_finding_v1_tenant_mismatch_invalid",
+      "path": "generated/conformance/detection_finding_v1_tenant_mismatch_invalid.json",
+      "sha256": "80917ca9afff1c40b3f9004cedaea4392b676f14c551b2f4cb0e47c70f9fbdc5"
     },
     {
       "expected": "valid",
       "name": "detection_finding_v1_valid",
       "path": "generated/conformance/detection_finding_v1_valid.json",
-      "sha256": "c54934f3b8760b42a89b8767c00041ff11c1c421159349ca2e863661d12c7506"
+      "sha256": "106bbe489a04f4473c45e876749a5c56648610e362e272577c4905d437311ce1"
+    },
+    {
+      "expected": "metadata",
+      "name": "incident_v1_canonical",
+      "path": "generated/conformance/incident_v1_canonical.json",
+      "sha256": "7d2719bd08104454c7968609828b02b6ebffec50084fd004d35b667d4e44560f"
+    },
+    {
+      "expected": "invalid",
+      "name": "incident_v1_tenant_mismatch_invalid",
+      "path": "generated/conformance/incident_v1_tenant_mismatch_invalid.json",
+      "sha256": "fba56baa7e93310db368b2aec93bfe6099a06911326690dea87be9b6155b6b41"
+    },
+    {
+      "expected": "valid",
+      "name": "incident_v1_valid",
+      "path": "generated/conformance/incident_v1_valid.json",
+      "sha256": "ee6c9b33fbed40fd0b2314c651d332b53f6f8d410e4dfcac343a3b6065bb0488"
     },
     {
       "expected": "invalid",
       "name": "unified_event_v2_1_unknown_field_invalid",
       "path": "generated/conformance/unified_event_v2_1_unknown_field_invalid.json",
-      "sha256": "50e6c4e559d1ecf615904e8e1d92873503122d3a41af4cec96281eec04859a13"
+      "sha256": "9a36f57c2dab579d33804c22e8350eb9912e91d6ff8805ba34cb550e75e1aec2"
     },
     {
       "expected": "valid",
       "name": "unified_event_v2_1_valid",
       "path": "generated/conformance/unified_event_v2_1_valid.json",
-      "sha256": "a0786125212365f58b16539db1f9407f468ce3a7e16a2c32a7956fcaa0752fb8"
+      "sha256": "1026ad7dabdfa7ec2743f3a72c1d01e855130d9bc5c2435d9b4d8e756b150814"
     }
   ],
-  "idl_fingerprint": "3498b511686d152ad4a0054343faa31f4f0c14ce3fb35b244edb21084ef81eb7"
+  "idl_fingerprint": "2c33672ed363ee5f92d3ed6d940278ad0e68b7097e7437f33ac3227c12ce2cad"
 }

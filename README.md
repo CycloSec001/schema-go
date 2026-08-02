@@ -1,6 +1,6 @@
 # CycloSec Shared Schema
 
-`cyclosec-schema` is the shared Go and Python contract package for CycloSec events, detection findings, dead-letter records, and validation. It is a contract and tooling dependency, not a long-running backend service.
+`cyclosec-schema` is the shared Go and Python contract package for CycloSec events, detection findings, incidents, dead-letter records, and validation. It is a contract and tooling dependency, not a long-running backend service.
 
 ## Purpose
 
@@ -23,7 +23,7 @@
 
 - `schema`: generated models, serialization contracts, Kafka header names, and schema descriptor interfaces.
 - `validation`: deterministic validation engine, attestation verification, canonical hashing, batch validation, metrics, and tracing hooks.
-- `profiles`: frozen profile manifests for `agent-v2`, `ingress-v2`, `parsed-v2`, and `enriched-v2`.
+- `profiles`: generated validation profiles for canonical events and first-class derived artifacts, including `finding-v1` and `incident-v1`.
 - `rules`: validation limits and thresholds.
 - `ownership`: ownership and mutability policy.
 - `cmd/schemac`: Semantic IDL generator and checker.
@@ -32,11 +32,24 @@
 ## Generate And Validate
 
 ```bash
-go generate ./...
 go run ./cmd/schemac --check
 go test ./...
 PYTHONPATH=python pytest -q python/tests
 ```
+
+After an approved Semantic IDL change, regenerate intentionally and inspect the
+complete diff:
+
+```bash
+go generate ./...
+go run ./cmd/schemac --check
+git diff --check
+git status --short
+```
+
+The checks include Registry-descriptor fingerprints, packaged-artifact parity,
+conformance fixture digests, and JSON/Avro publication dry runs. Generated files
+must be committed; release CI verifies that regeneration produces no Git diff.
 
 Docker validation:
 
@@ -59,19 +72,72 @@ docker compose --profile validation up schema-contract-check
 - Keep schema ID and fingerprint aligned with backend runtime variables.
 - Production auto-registration is prohibited unless explicitly approved.
 - Validation engine code must remain deterministic and free from network calls.
+- Stop Phase 3 promotion if the incomplete twenty-field finding scaffold was
+  ever registered as `DetectionFindingV1 1.0.0`; it requires a separate
+  version/subject decision rather than an in-place overwrite.
 
 ## Release Publication
 
-The `Release contracts` workflow builds and publishes the pinned Python package
-and contract-check image. Registry publication is a separately approved,
-environment-protected workflow action. Runtime services have read-only Registry
-clients and cannot register schemas.
+The `Release contracts` workflow builds and publishes the pinned Python package,
+verified generated bundle, and contract-check image. Registry publication is a
+separately approved, environment-protected workflow action. Runtime services
+have read-only Registry clients and cannot register schemas.
 
-Preview the exact Registry release payload without network access:
+Preview and fingerprint-check the exact Registry release payload without
+network access. Select the physical binding explicitly:
 
 ```bash
 python scripts/register_schemas.py --format JSON --dry-run
+python scripts/register_schemas.py --format AVRO --dry-run
+python scripts/register_schemas.py --format JSON --subject cyclosec.detection.findings.v1 --subject cyclosec.incidents.v1 --dry-run
 ```
+
+Publication accepts the same `JSON` or `AVRO` choice. Use only the physical
+binding approved for the target Registry environment; do not publish both into
+one subject history without an explicit compatibility decision.
+Live publication requires `CYCLOSEC_SCHEMA_REGISTRY_URL`. Protected Registries
+also use either `CYCLOSEC_SCHEMA_REGISTRY_TOKEN` or
+`CYCLOSEC_SCHEMA_REGISTRY_BASIC_AUTH`; those credentials belong only in the
+protected release environment. DetectionFindingV1 and IncidentV1 descriptors
+require unpublished subjects, and the publisher checks that precondition for
+all selected registrations before issuing any Registry write. The protected
+Phase 3 workflow passes the exact `cyclosec.detection.findings.v1` and
+`cyclosec.incidents.v1` subject filters.
+
+## DetectionFindingV1
+
+Phase 3 completes `DetectionFindingV1` as a generated, validated, attested
+contract produced by ADE on `cyclosec.detection.findings.v1`. It references a
+canonical event and never embeds telemetry. The earlier twenty-field artifact
+was an untagged pre-release scaffold; all producers and consumers must regenerate
+for the completed required metadata.
+
+ADE owns deterministic `finding_id` creation. This contract validates the
+identity but deliberately defines no UUID namespace or derivation algorithm;
+consumers and migration tooling must not invent one.
+
+Start with the repository-local [DetectionFindingV1 reference](docs/detection_finding_v1.md),
+then review [migration](docs/detection_finding_migration.md) and
+[compatibility/rollback](docs/compatibility-and-rollback.md).
+
+## IncidentV1 And Platform Alignment
+
+Phase 3 also generates full `IncidentV1` support for `cyclosec.incidents.v1`.
+The schema package prepares the platform only: it registers the contract,
+publishes generated JSON Schema, Avro, OpenAPI, Registry descriptors,
+compatibility descriptors, conformance fixtures, Python/Go helpers, and
+platform alignment descriptors without implementing CDE behavior or modifying
+engines.
+
+Generated platform descriptors live under `generated/platform/`:
+
+- `platform-alignment.json`
+- `kafka-topic-contracts.json`
+- `docker-compose.schema-alignment.yml`
+
+Those descriptors align AI Engine and Decision Engine as IncidentV1 consumers,
+Storage as an IncidentV1 consumer/store, and Registry/Kafka/health/metrics/
+tracing/configuration expectations for the existing architecture.
 
 ## Related Documentation
 
@@ -80,3 +146,9 @@ python scripts/register_schemas.py --format JSON --dry-run
 - [../contracts/unified_event_v2.md](../contracts/unified_event_v2.md)
 - [../contracts/validation_profiles.md](../contracts/validation_profiles.md)
 - [../contracts/schema_versioning.md](../contracts/schema_versioning.md)
+- [docs/detection_finding_v1.md](docs/detection_finding_v1.md)
+- [generated/docs/detection_finding_v1.md](generated/docs/detection_finding_v1.md)
+- [docs/incident_v1.md](docs/incident_v1.md)
+- [generated/docs/incident_v1.md](generated/docs/incident_v1.md)
+- [docs/detection_finding_migration.md](docs/detection_finding_migration.md)
+- [docs/compatibility-and-rollback.md](docs/compatibility-and-rollback.md)

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import threading
 import time
@@ -28,6 +29,30 @@ class RegistrySchemaDescriptor:
     contract_version: str
     fingerprint: str
     schema: dict | None = None
+    format: str = "JSON"
+    artifact_type: str = ""
+    approval_reference: str = ""
+    build_provenance: str = ""
+    bundle_version: str = ""
+    canonical_excluded_fields: tuple[str, ...] = ()
+    compatibility: str = ""
+    generator_version: str = ""
+    idl_fingerprint: str = ""
+    kafka_key_fields: tuple[str, ...] = ()
+    kafka_topic: str = ""
+    ownership_digest_source: str = ""
+    ownership_manifest_digest: str = ""
+    ownership_policy: str = ""
+    reader_version_range: str = ""
+    rules_digest_source: str = ""
+    rules_manifest_digest: str = ""
+    ruleset_name: str = ""
+    taxonomy_version: str = ""
+    validation_profile: str = ""
+    validation_profile_digest: str = ""
+    writer_version_range: str = ""
+    release_requires_unpublished_subject: bool = False
+    metadata: dict[str, str] | None = None
 
 
 class StaticSchemaRegistryResolver:
@@ -145,10 +170,16 @@ class CachedSchemaRegistryResolver:
         default_content_type = "application/avro" if schema_type == "AVRO" else "application/json"
         contract_name = str(properties.get("contract.name") or embedded.get("x-cyclosec-contract-name") or "")
         contract_version = str(properties.get("contract.version") or embedded.get("x-cyclosec-contract-version") or "")
-        fingerprint = str(properties.get("artifact.fingerprint") or "")
-        if not fingerprint and raw_schema is not None:
-            normalized = raw_schema.rstrip().encode("utf-8") + b"\n"
-            fingerprint = hashlib.sha256(normalized).hexdigest()
+        declared_fingerprint = str(properties.get("artifact.fingerprint") or "")
+        actual_fingerprint = _registry_schema_fingerprint(raw_schema) if raw_schema is not None else ""
+        if declared_fingerprint and actual_fingerprint and not hmac.compare_digest(
+            declared_fingerprint, actual_fingerprint
+        ):
+            raise RegistryError(
+                "registry.fingerprint_mismatch",
+                "Registry schema bytes do not match approved artifact metadata",
+            )
+        fingerprint = declared_fingerprint or actual_fingerprint
         subject = str(properties.get("subject") or embedded.get("x-cyclosec-registry-subject") or subject_hint or "")
         content_type = str(properties.get("content-type") or embedded.get("x-cyclosec-content-type") or default_content_type)
         if not contract_name or not contract_version or not fingerprint or not subject:
@@ -161,4 +192,95 @@ class CachedSchemaRegistryResolver:
             contract_version=contract_version,
             fingerprint=fingerprint,
             schema=schema if isinstance(schema, dict) else None,
+            format=schema_type,
+            artifact_type=_metadata_value(properties, "artifact.type", embedded, "x-cyclosec-artifact-type"),
+            approval_reference=_metadata_value(properties, "approval.reference", embedded, "x-cyclosec-approval-reference"),
+            build_provenance=_metadata_value(properties, "build.provenance", embedded, "x-cyclosec-build-provenance"),
+            bundle_version=_metadata_value(properties, "bundle.version", embedded, "x-cyclosec-bundle-version"),
+            canonical_excluded_fields=_metadata_list(
+                properties.get("canonical.excluded.fields")
+                or embedded.get("x-cyclosec-canonical-excluded-fields")
+            ),
+            compatibility=_metadata_value(properties, "compatibility", embedded, "x-cyclosec-compatibility"),
+            generator_version=_metadata_value(properties, "generator.version", embedded, "x-cyclosec-generator-version"),
+            idl_fingerprint=_metadata_value(properties, "idl.fingerprint", embedded, "x-cyclosec-idl-fingerprint"),
+            kafka_key_fields=_metadata_list(
+                properties.get("kafka.key.fields") or embedded.get("x-cyclosec-kafka-key-fields")
+            ),
+            kafka_topic=_metadata_value(properties, "kafka.topic", embedded, "x-cyclosec-kafka-topic"),
+            ownership_digest_source=_metadata_value(
+                properties, "ownership.digest.source", embedded, "x-cyclosec-ownership-digest-source"
+            ),
+            ownership_manifest_digest=_metadata_value(
+                properties, "ownership.manifest.digest", embedded, "x-cyclosec-ownership-manifest-digest"
+            ),
+            ownership_policy=_metadata_value(properties, "ownership.policy", embedded, "x-cyclosec-ownership-policy"),
+            reader_version_range=_metadata_value(
+                properties, "reader.version.range", embedded, "x-cyclosec-reader-version-range"
+            ),
+            rules_digest_source=_metadata_value(
+                properties, "rules.digest.source", embedded, "x-cyclosec-rules-digest-source"
+            ),
+            rules_manifest_digest=_metadata_value(
+                properties, "rules.manifest.digest", embedded, "x-cyclosec-rules-manifest-digest"
+            ),
+            ruleset_name=_metadata_value(properties, "ruleset.name", embedded, "x-cyclosec-rule-set"),
+            taxonomy_version=_metadata_value(properties, "taxonomy.version", embedded, "x-cyclosec-taxonomy-version"),
+            validation_profile=_metadata_value(
+                properties, "validation.profile", embedded, "x-cyclosec-validation-profile"
+            ),
+            validation_profile_digest=_metadata_value(
+                properties, "validation.profile.digest", embedded, "x-cyclosec-validation-profile-digest"
+            ),
+            writer_version_range=_metadata_value(
+                properties, "writer.version.range", embedded, "x-cyclosec-writer-version-range"
+            ),
+            release_requires_unpublished_subject=_metadata_bool(
+                properties.get("release.requires_unpublished_subject")
+                if "release.requires_unpublished_subject" in properties
+                else embedded.get("x-cyclosec-release-requires-unpublished-subject")
+            ),
+            metadata={str(key): str(value) for key, value in properties.items()},
         )
+
+
+def _metadata_list(value: object) -> tuple[str, ...]:
+    if isinstance(value, (list, tuple)) and all(isinstance(item, str) for item in value):
+        return tuple(value)
+    if not isinstance(value, str) or not value.strip():
+        return ()
+    raw = value.strip()
+    if raw.startswith("["):
+        try:
+            decoded = json.loads(raw)
+        except json.JSONDecodeError:
+            decoded = None
+        if isinstance(decoded, list) and all(isinstance(item, str) for item in decoded):
+            return tuple(decoded)
+    return tuple(item.strip() for item in raw.split(",") if item.strip())
+
+
+def _metadata_value(
+    properties: dict[str, object],
+    property_name: str,
+    embedded: dict[str, object],
+    embedded_name: str,
+) -> str:
+    return str(properties.get(property_name) or embedded.get(embedded_name) or "")
+
+
+def _metadata_bool(value: object) -> bool:
+    if isinstance(value, bool):
+        return value
+    return isinstance(value, str) and value.casefold() == "true"
+
+
+def _registry_schema_fingerprint(raw_schema: str) -> str:
+    """Hash released schema text with one canonical trailing newline.
+
+    Generated artifacts always end with one newline. Schema Registry may omit
+    that final newline in a response, but no other reformatting is accepted.
+    """
+
+    normalized = raw_schema.rstrip("\r\n") + "\n"
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()

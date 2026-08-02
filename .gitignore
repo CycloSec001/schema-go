@@ -11,6 +11,12 @@ dist/
 *.out
 coverage.html
 
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
 # OS
 .DS_Store
 Thumbs.db

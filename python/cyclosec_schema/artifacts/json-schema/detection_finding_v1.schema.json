@@ -1,79 +1,30 @@
 {
   "$defs": {
-    "Actor": {
-      "additionalProperties": false,
-      "properties": {
-        "domain": {
-          "type": "string"
-        },
-        "email": {
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "privilege": {
-          "type": "string"
-        },
-        "type": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "AgentClaim": {
-      "additionalProperties": false,
-      "properties": {
-        "device_id": {
-          "type": "string"
-        },
-        "hostname": {
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        },
-        "labels": {
-          "additionalProperties": {
-            "type": "string"
-          },
-          "type": "object"
-        },
-        "os": {
-          "type": "string"
-        },
-        "version": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "version"
-      ],
-      "type": "object"
-    },
     "ArtifactMetadata": {
       "additionalProperties": false,
       "properties": {
         "bundle_version": {
+          "const": "2.1.0",
           "type": "string"
         },
         "contract_name": {
+          "const": "DetectionFinding",
           "type": "string"
         },
         "contract_version": {
+          "const": "1.0.0",
           "type": "string"
         },
         "generator_version": {
+          "const": "0.3.0",
           "type": "string"
         },
         "idl_fingerprint": {
+          "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
         "taxonomy_version": {
+          "const": "2.1.0",
           "type": "string"
         }
       },
@@ -87,246 +38,15 @@
       ],
       "type": "object"
     },
-    "AssetEnrichment": {
-      "additionalProperties": false,
-      "properties": {
-        "actor_risk_score": {
-          "type": "number"
-        },
-        "class": {
-          "type": "string"
-        },
-        "criticality": {
-          "type": "string"
-        },
-        "last_seen": {
-          "format": "date-time",
-          "type": "string"
-        },
-        "target_sensitivity": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "AuthMetadata": {
-      "additionalProperties": false,
-      "properties": {
-        "key_id": {
-          "type": "string"
-        },
-        "method": {
-          "type": "string"
-        },
-        "principal_id": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "AuthenticationFacts": {
-      "additionalProperties": false,
-      "properties": {
-        "logon_type": {
-          "type": "string"
-        },
-        "method": {
-          "type": "string"
-        },
-        "mfa_used": {
-          "type": "boolean"
-        }
-      },
-      "type": "object"
-    },
-    "BatchSignature": {
-      "additionalProperties": false,
-      "properties": {
-        "algorithm": {
-          "enum": [
-            "hmac-sha256"
-          ],
-          "type": "string"
-        },
-        "key_id": {
-          "type": "string"
-        },
-        "value": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "algorithm",
-        "key_id",
-        "value"
-      ],
-      "type": "object"
-    },
-    "BehaviorEnrichment": {
-      "additionalProperties": false,
-      "properties": {
-        "action": {
-          "type": "string"
-        },
-        "category": {
-          "type": "string"
-        },
-        "subcategory": {
-          "type": "string"
-        },
-        "tags": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        }
-      },
-      "type": "object"
-    },
-    "BusinessEvent": {
-      "additionalProperties": false,
-      "properties": {
-        "action": {
-          "type": "string"
-        },
-        "actor": {
-          "$ref": "#/$defs/Actor"
-        },
-        "authentication": {
-          "$ref": "#/$defs/AuthenticationFacts"
-        },
-        "category": {
-          "type": "string"
-        },
-        "cloud": {
-          "$ref": "#/$defs/Cloud"
-        },
-        "device": {
-          "$ref": "#/$defs/Device"
-        },
-        "domain": {
-          "type": "string"
-        },
-        "extensions": {
-          "type": "object"
-        },
-        "file": {
-          "$ref": "#/$defs/File"
-        },
-        "id": {
-          "type": "string"
-        },
-        "kind": {
-          "type": "string"
-        },
-        "labels": {
-          "additionalProperties": {
-            "type": "string"
-          },
-          "type": "object"
-        },
-        "log": {
-          "$ref": "#/$defs/EventLog"
-        },
-        "memory": {
-          "$ref": "#/$defs/Memory"
-        },
-        "message": {
-          "type": "string"
-        },
-        "network": {
-          "$ref": "#/$defs/Network"
-        },
-        "observed_at": {
-          "format": "date-time",
-          "type": "string"
-        },
-        "observer": {
-          "$ref": "#/$defs/Observer"
-        },
-        "occurred_at": {
-          "format": "date-time",
-          "type": "string"
-        },
-        "original": {
-          "$ref": "#/$defs/OriginalEvidence"
-        },
-        "outcome": {
-          "type": "string"
-        },
-        "process": {
-          "$ref": "#/$defs/Process"
-        },
-        "registry": {
-          "$ref": "#/$defs/Registry"
-        },
-        "severity": {
-          "type": "string"
-        },
-        "source": {
-          "$ref": "#/$defs/EventSource"
-        },
-        "source_id": {
-          "type": "string"
-        },
-        "target": {
-          "$ref": "#/$defs/Target"
-        },
-        "type": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "kind",
-        "occurred_at",
-        "original"
-      ],
-      "type": "object"
-    },
-    "Cloud": {
-      "additionalProperties": false,
-      "properties": {
-        "account_id": {
-          "type": "string"
-        },
-        "iam_principal": {
-          "type": "string"
-        },
-        "provider": {
-          "type": "string"
-        },
-        "region": {
-          "type": "string"
-        },
-        "resource": {
-          "$ref": "#/$defs/CloudResource"
-        }
-      },
-      "type": "object"
-    },
-    "CloudResource": {
-      "additionalProperties": false,
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "type": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
     "ContractMetadata": {
       "additionalProperties": false,
       "properties": {
         "name": {
+          "const": "UnifiedEvent",
           "type": "string"
         },
         "version": {
+          "const": "2.1.0",
           "type": "string"
         }
       },
@@ -336,218 +56,44 @@
       ],
       "type": "object"
     },
-    "DNSFacts": {
-      "additionalProperties": false,
-      "properties": {
-        "question_name": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "DeadLetterIssue": {
-      "additionalProperties": false,
-      "properties": {
-        "code": {
-          "type": "string"
-        },
-        "message": {
-          "type": "string"
-        },
-        "path": {
-          "type": "string"
-        },
-        "severity": {
-          "enum": [
-            "warning",
-            "error"
-          ],
-          "type": "string"
-        }
-      },
-      "required": [
-        "code",
-        "path",
-        "severity"
-      ],
-      "type": "object"
-    },
-    "DeadLetterRecordV1": {
-      "additionalProperties": false,
-      "properties": {
-        "artifact_type": {
-          "type": "string"
-        },
-        "attempt_count": {
-          "type": "integer"
-        },
-        "boundary": {
-          "type": "string"
-        },
-        "dead_letter_id": {
-          "type": "string"
-        },
-        "disposition": {
-          "enum": [
-            "reject",
-            "dlq",
-            "security_quarantine",
-            "operational_quarantine",
-            "local_hold"
-          ],
-          "type": "string"
-        },
-        "event_id": {
-          "type": "string"
-        },
-        "failed_at": {
-          "format": "date-time",
-          "type": "string"
-        },
-        "failed_layer": {
-          "enum": [
-            "transport",
-            "authentication",
-            "batch",
-            "schema",
-            "business",
-            "security",
-            "enrichment",
-            "output"
-          ],
-          "type": "string"
-        },
-        "ingestion_id": {
-          "type": "string"
-        },
-        "payload_digest": {
-          "type": "string"
-        },
-        "payload_reference": {
-          "type": "string"
-        },
-        "replay_eligible": {
-          "type": "boolean"
-        },
-        "retryability": {
-          "enum": [
-            "never",
-            "transient",
-            "after_configuration",
-            "safe_replay"
-          ],
-          "type": "string"
-        },
-        "schema": {
-          "$ref": "#/$defs/DeadLetterSchema"
-        },
-        "schema_version": {
-          "type": "string"
-        },
-        "service": {
-          "$ref": "#/$defs/ServiceMetadata"
-        },
-        "source": {
-          "$ref": "#/$defs/DeadLetterSource"
-        },
-        "tenant_id": {
-          "type": "string"
-        },
-        "trace_id": {
-          "type": "string"
-        },
-        "validation": {
-          "items": {
-            "$ref": "#/$defs/DeadLetterIssue"
-          },
-          "type": "array"
-        }
-      },
-      "required": [
-        "artifact_type",
-        "schema_version",
-        "dead_letter_id",
-        "failed_at",
-        "service",
-        "boundary",
-        "failed_layer",
-        "retryability",
-        "disposition",
-        "attempt_count",
-        "replay_eligible",
-        "source",
-        "schema",
-        "validation",
-        "payload_digest"
-      ],
-      "type": "object"
-    },
-    "DeadLetterSchema": {
-      "additionalProperties": false,
-      "properties": {
-        "fingerprint": {
-          "type": "string"
-        },
-        "schema_id": {
-          "type": "string"
-        },
-        "version": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "DeadLetterSource": {
-      "additionalProperties": false,
-      "properties": {
-        "consumer_group": {
-          "type": "string"
-        },
-        "offset": {
-          "type": "integer"
-        },
-        "partition": {
-          "type": "integer"
-        },
-        "record_timestamp": {
-          "format": "date-time",
-          "type": "string"
-        },
-        "topic": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "topic",
-        "partition",
-        "offset",
-        "consumer_group"
-      ],
-      "type": "object"
-    },
     "DetectionFindingV1": {
       "additionalProperties": false,
       "properties": {
         "anomaly_score": {
+          "maximum": 100,
+          "minimum": 0,
           "type": "number"
         },
         "artifact_type": {
+          "const": "detection_finding",
           "type": "string"
         },
+        "attestation": {
+          "$ref": "#/$defs/FindingAttestationMetadata"
+        },
         "baseline_snapshot": {
-          "type": "object"
+          "$ref": "#/$defs/FindingBaselineSnapshot"
         },
         "confidence": {
+          "maximum": 1,
+          "minimum": 0,
           "type": "number"
+        },
+        "consumer": {
+          "$ref": "#/$defs/FindingConsumerMetadata"
         },
         "contributing_dimensions": {
           "items": {
             "type": "string"
           },
-          "type": "array"
+          "maxItems": 128,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
         },
         "detected_at": {
           "format": "date-time",
+          "pattern": "Z$",
           "type": "string"
         },
         "detector": {
@@ -560,6 +106,8 @@
           "type": "object"
         },
         "drift_score": {
+          "maximum": 1,
+          "minimum": 0,
           "type": "number"
         },
         "entities": {
@@ -569,18 +117,52 @@
           "$ref": "#/$defs/EventReference"
         },
         "event_type": {
+          "maxLength": 256,
+          "minLength": 1,
           "type": "string"
         },
         "explanation": {
-          "type": "string"
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+          "x-cyclosec-max-utf8-bytes": 4096
         },
         "finding_id": {
+          "format": "uuid",
           "type": "string"
         },
         "ioc": {
           "$ref": "#/$defs/IOCResult"
         },
+        "model_versions": {
+          "items": {
+            "$ref": "#/$defs/FindingModelVersion"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "type": "array"
+        },
+        "ownership": {
+          "$ref": "#/$defs/FindingOwnershipMetadata"
+        },
+        "producer": {
+          "$ref": "#/$defs/FindingProducerMetadata"
+        },
+        "recommendations": {
+          "items": {
+            "$ref": "#/$defs/FindingRecommendation"
+          },
+          "maxItems": 32,
+          "type": "array"
+        },
+        "risk": {
+          "$ref": "#/$defs/FindingRisk"
+        },
+        "rule": {
+          "$ref": "#/$defs/FindingRuleMetadata"
+        },
         "schema_version": {
+          "const": "1.0.0",
           "type": "string"
         },
         "score_breakdown": {
@@ -599,10 +181,31 @@
           "type": "string"
         },
         "tenant_id": {
+          "maxLength": 256,
+          "minLength": 1,
           "type": "string"
         },
+        "timeline": {
+          "items": {
+            "$ref": "#/$defs/FindingTimelineEntry"
+          },
+          "maxItems": 128,
+          "minItems": 1,
+          "type": "array"
+        },
+        "trace": {
+          "$ref": "#/$defs/FindingTraceMetadata"
+        },
         "trust_score": {
+          "maximum": 100,
+          "minimum": 0,
           "type": "integer"
+        },
+        "validation": {
+          "$ref": "#/$defs/ValidationMetadata"
+        },
+        "versions": {
+          "$ref": "#/$defs/FindingVersionMetadata"
         }
       },
       "required": [
@@ -625,7 +228,19 @@
         "trust_score",
         "baseline_snapshot",
         "score_breakdown",
-        "detector"
+        "detector",
+        "risk",
+        "timeline",
+        "rule",
+        "model_versions",
+        "recommendations",
+        "trace",
+        "versions",
+        "validation",
+        "ownership",
+        "attestation",
+        "producer",
+        "consumer"
       ],
       "type": "object"
     },
@@ -649,157 +264,33 @@
       ],
       "type": "object"
     },
-    "Device": {
-      "additionalProperties": false,
-      "properties": {
-        "action": {
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "type": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "DroppedField": {
-      "additionalProperties": false,
-      "properties": {
-        "path": {
-          "type": "string"
-        },
-        "reason": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "path",
-        "reason"
-      ],
-      "type": "object"
-    },
-    "EnrichmentMetadata": {
-      "additionalProperties": false,
-      "properties": {
-        "asset": {
-          "$ref": "#/$defs/AssetEnrichment"
-        },
-        "behavior": {
-          "$ref": "#/$defs/BehaviorEnrichment"
-        },
-        "file": {
-          "$ref": "#/$defs/FileEnrichment"
-        },
-        "geo": {
-          "items": {
-            "$ref": "#/$defs/GeoEnrichment"
-          },
-          "type": "array"
-        },
-        "network": {
-          "$ref": "#/$defs/NetworkEnrichment"
-        },
-        "risk": {
-          "$ref": "#/$defs/RiskEnrichment"
-        },
-        "runs": {
-          "items": {
-            "$ref": "#/$defs/EnrichmentRun"
-          },
-          "type": "array"
-        },
-        "threat": {
-          "$ref": "#/$defs/ThreatEnrichment"
-        }
-      },
-      "type": "object"
-    },
-    "EnrichmentRun": {
-      "additionalProperties": false,
-      "properties": {
-        "enriched_at": {
-          "format": "date-time",
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        },
-        "provider": {
-          "type": "string"
-        },
-        "status": {
-          "type": "string"
-        },
-        "type": {
-          "type": "string"
-        },
-        "version": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "type",
-        "provider",
-        "version",
-        "enriched_at",
-        "status"
-      ],
-      "type": "object"
-    },
-    "EventBatch": {
-      "additionalProperties": false,
-      "properties": {
-        "count": {
-          "type": "integer"
-        },
-        "id": {
-          "type": "string"
-        },
-        "index": {
-          "type": "integer"
-        },
-        "sent_at": {
-          "format": "date-time",
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "EventLog": {
-      "additionalProperties": false,
-      "properties": {
-        "facility": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
     "EventReference": {
       "additionalProperties": false,
       "properties": {
         "event_id": {
+          "format": "uuid",
           "type": "string"
         },
         "occurred_at": {
           "format": "date-time",
+          "pattern": "Z$",
           "type": "string"
         },
         "root_event_id": {
+          "format": "uuid",
           "type": "string"
         },
         "schema": {
           "$ref": "#/$defs/ContractMetadata"
         },
         "tenant_id": {
+          "maxLength": 256,
+          "minLength": 1,
           "type": "string"
         },
         "trace_id": {
+          "maxLength": 256,
+          "minLength": 1,
           "type": "string"
         }
       },
@@ -813,102 +304,143 @@
       ],
       "type": "object"
     },
-    "EventResult": {
+    "FindingAttestationMetadata": {
       "additionalProperties": false,
       "properties": {
-        "code": {
+        "attested_at": {
+          "format": "date-time",
+          "pattern": "Z$",
           "type": "string"
         },
-        "event_id": {
+        "attestor": {
+          "$ref": "#/$defs/ValidatorMetadata"
+        },
+        "canonical_hash": {
+          "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
-        "status": {
+        "ownership_manifest_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "profile": {
+          "const": "finding-v1",
           "enum": [
-            "accepted",
-            "rejected"
+            "agent-v2",
+            "ingress-v2",
+            "parsed-v2",
+            "enriched-v2",
+            "finding-v1",
+            "incident-v1"
           ],
+          "type": "string"
+        },
+        "rule_manifest_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "schema_fingerprint": {
+          "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         }
       },
       "required": [
-        "event_id",
-        "status"
+        "profile",
+        "attested_at",
+        "attestor",
+        "canonical_hash",
+        "schema_fingerprint",
+        "rule_manifest_digest",
+        "ownership_manifest_digest"
       ],
       "type": "object"
     },
-    "EventSource": {
+    "FindingBaselineDimension": {
       "additionalProperties": false,
       "properties": {
-        "name": {
-          "type": "string"
+        "baseline_value": {
+          "type": "number"
         },
-        "product": {
-          "type": "string"
-        },
-        "vendor": {
-          "type": "string"
-        },
-        "version": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "File": {
-      "additionalProperties": false,
-      "properties": {
-        "action": {
-          "type": "string"
-        },
-        "hashes": {
-          "items": {
-            "$ref": "#/$defs/FileHash"
-          },
-          "type": "array"
+        "deviation": {
+          "type": "number"
         },
         "name": {
+          "maxLength": 256,
+          "minLength": 1,
           "type": "string"
         },
-        "path": {
-          "type": "string"
+        "observed_value": {
+          "type": "number"
         },
-        "size_bytes": {
+        "sample_count": {
+          "minimum": 0,
           "type": "integer"
         }
       },
+      "required": [
+        "name",
+        "baseline_value",
+        "observed_value",
+        "deviation",
+        "sample_count"
+      ],
       "type": "object"
     },
-    "FileEnrichment": {
+    "FindingBaselineSnapshot": {
       "additionalProperties": false,
       "properties": {
-        "entropy": {
-          "type": "number"
-        },
-        "reputation": {
+        "captured_at": {
+          "format": "date-time",
+          "pattern": "Z$",
           "type": "string"
         },
-        "signed": {
-          "type": "boolean"
+        "dimensions": {
+          "items": {
+            "$ref": "#/$defs/FindingBaselineDimension"
+          },
+          "maxItems": 128,
+          "minItems": 1,
+          "type": "array"
         },
-        "signer": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "FileHash": {
-      "additionalProperties": false,
-      "properties": {
-        "algorithm": {
+        "window_end": {
+          "format": "date-time",
+          "pattern": "Z$",
           "type": "string"
         },
-        "value": {
+        "window_start": {
+          "format": "date-time",
+          "pattern": "Z$",
           "type": "string"
         }
       },
       "required": [
-        "algorithm",
-        "value"
+        "captured_at",
+        "window_start",
+        "window_end",
+        "dimensions"
+      ],
+      "type": "object"
+    },
+    "FindingConsumerMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed_services": {
+          "items": {
+            "const": "cde-engine"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "required_contract_version": {
+          "const": "1.0.0",
+          "type": "string"
+        }
+      },
+      "required": [
+        "allowed_services",
+        "required_contract_version"
       ],
       "type": "object"
     },
@@ -916,85 +448,384 @@
       "additionalProperties": false,
       "properties": {
         "destination_ip": {
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "destination_port": {
-          "type": "integer"
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "endpoint_id": {
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "hostname": {
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent_process_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent_process_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "process_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "process_name": {
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "session_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_ip": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "user_id": {
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "type": "object"
     },
-    "GeoEnrichment": {
+    "FindingModelVersion": {
       "additionalProperties": false,
       "properties": {
-        "city": {
+        "name": {
           "type": "string"
         },
-        "confidence": {
-          "type": "number"
-        },
-        "country": {
-          "type": "string"
-        },
-        "entity_ref": {
-          "type": "string"
-        },
-        "ip": {
-          "type": "string"
-        },
-        "latitude": {
-          "type": "number"
-        },
-        "longitude": {
-          "type": "number"
-        },
-        "region": {
+        "version": {
           "type": "string"
         }
       },
       "required": [
-        "entity_ref",
-        "ip"
+        "name",
+        "version"
       ],
       "type": "object"
     },
-    "HTTPFacts": {
+    "FindingOwnershipMetadata": {
       "additionalProperties": false,
       "properties": {
-        "host": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "Hash": {
-      "additionalProperties": false,
-      "properties": {
-        "algorithm": {
+        "authorized_producer": {
+          "const": "ade-engine",
           "type": "string"
         },
-        "value": {
+        "immutable": {
+          "const": true,
+          "type": "boolean"
+        },
+        "owner": {
+          "const": "ade",
+          "type": "string"
+        },
+        "policy_version": {
+          "const": "2.1.0",
           "type": "string"
         }
       },
+      "required": [
+        "owner",
+        "policy_version",
+        "authorized_producer",
+        "immutable"
+      ],
+      "type": "object"
+    },
+    "FindingProducerMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "produced_at": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "profile": {
+          "const": "finding-v1",
+          "enum": [
+            "agent-v2",
+            "ingress-v2",
+            "parsed-v2",
+            "enriched-v2",
+            "finding-v1",
+            "incident-v1"
+          ],
+          "type": "string"
+        },
+        "service": {
+          "$ref": "#/$defs/ServiceMetadata"
+        }
+      },
+      "required": [
+        "service",
+        "produced_at",
+        "profile"
+      ],
+      "type": "object"
+    },
+    "FindingRecommendation": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "priority": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "action",
+        "priority"
+      ],
+      "type": "object"
+    },
+    "FindingRisk": {
+      "additionalProperties": false,
+      "properties": {
+        "factors": {
+          "items": {
+            "$ref": "#/$defs/RiskFactor"
+          },
+          "type": "array"
+        },
+        "level": {
+          "type": "string"
+        },
+        "score": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "score",
+        "level",
+        "factors"
+      ],
+      "type": "object"
+    },
+    "FindingRuleMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "mitre": {
+          "items": {
+            "$ref": "#/$defs/MITREMapping"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "name": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "type": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "version",
+        "type",
+        "tags",
+        "mitre"
+      ],
+      "type": "object"
+    },
+    "FindingTimelineEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "entity_refs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "kind",
+        "summary",
+        "entity_refs"
+      ],
+      "type": "object"
+    },
+    "FindingTraceMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "parent_span_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "root_event_id": {
+          "type": "string"
+        },
+        "span_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trace_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "trace_id",
+        "root_event_id"
+      ],
+      "type": "object"
+    },
+    "FindingVersionMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/ArtifactMetadata"
+        },
+        "detection_version": {
+          "type": "string"
+        },
+        "validation_rules_version": {
+          "const": "2.1.0",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact",
+        "detection_version",
+        "validation_rules_version"
+      ],
       "type": "object"
     },
     "IOCDetail": {
       "additionalProperties": false,
       "properties": {
         "confidence": {
+          "maximum": 1,
+          "minimum": 0,
           "type": "number"
         },
         "source": {
@@ -1022,6 +853,7 @@
           "items": {
             "$ref": "#/$defs/IOCDetail"
           },
+          "maxItems": 128,
           "type": "array"
         },
         "matched": {
@@ -1034,163 +866,24 @@
       ],
       "type": "object"
     },
-    "IngestAcknowledgementV2": {
-      "additionalProperties": false,
-      "properties": {
-        "accepted_count": {
-          "type": "integer"
-        },
-        "batch_id": {
-          "type": "string"
-        },
-        "rejected_count": {
-          "type": "integer"
-        },
-        "results": {
-          "items": {
-            "$ref": "#/$defs/EventResult"
-          },
-          "type": "array"
-        },
-        "status": {
-          "enum": [
-            "accepted",
-            "partial",
-            "rejected"
-          ],
-          "type": "string"
-        }
-      },
-      "required": [
-        "batch_id",
-        "status",
-        "accepted_count",
-        "rejected_count",
-        "results"
-      ],
-      "type": "object"
-    },
-    "IngestBatchV2": {
-      "additionalProperties": false,
-      "properties": {
-        "agent": {
-          "$ref": "#/$defs/AgentClaim"
-        },
-        "batch_id": {
-          "type": "string"
-        },
-        "event_count": {
-          "type": "integer"
-        },
-        "events": {
-          "items": {
-            "$ref": "#/$defs/UnifiedEventV2"
-          },
-          "type": "array"
-        },
-        "schema_version": {
-          "type": "string"
-        },
-        "sent_at": {
-          "format": "date-time",
-          "type": "string"
-        },
-        "signature": {
-          "$ref": "#/$defs/BatchSignature"
-        },
-        "tenant": {
-          "$ref": "#/$defs/TenantClaim"
-        }
-      },
-      "required": [
-        "schema_version",
-        "batch_id",
-        "tenant",
-        "agent",
-        "sent_at",
-        "event_count",
-        "events"
-      ],
-      "type": "object"
-    },
-    "IngressMetadata": {
-      "additionalProperties": false,
-      "properties": {
-        "peer_ip": {
-          "type": "string"
-        },
-        "protocol": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "LayerOutcome": {
-      "additionalProperties": false,
-      "properties": {
-        "duration": {
-          "format": "duration",
-          "type": "string"
-        },
-        "error_count": {
-          "type": "integer"
-        },
-        "layer": {
-          "enum": [
-            "transport",
-            "authentication",
-            "batch",
-            "schema",
-            "business",
-            "security",
-            "enrichment",
-            "output"
-          ],
-          "type": "string"
-        },
-        "rule_manifest_digest": {
-          "type": "string"
-        },
-        "rules_evaluated": {
-          "type": "integer"
-        },
-        "rules_skipped": {
-          "type": "integer"
-        },
-        "status": {
-          "enum": [
-            "passed",
-            "passed_with_warnings",
-            "failed",
-            "skipped",
-            "dependency_unavailable"
-          ],
-          "type": "string"
-        },
-        "warning_count": {
-          "type": "integer"
-        }
-      },
-      "required": [
-        "layer",
-        "status",
-        "duration",
-        "rules_evaluated",
-        "rules_skipped",
-        "error_count",
-        "warning_count",
-        "rule_manifest_digest"
-      ],
-      "type": "object"
-    },
     "MITREItem": {
       "additionalProperties": false,
       "properties": {
         "id": {
+          "pattern": "^(TA[0-9]{4}|T[0-9]{4}(?:\\.[0-9]{3})?)$",
           "type": "string"
         },
         "name": {
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "maxLength": 256,
+          "minLength": 1
         }
       },
       "required": [
@@ -1202,16 +895,40 @@
       "additionalProperties": false,
       "properties": {
         "confidence": {
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "maximum": 1,
+          "minimum": 0
         },
         "framework": {
+          "const": "MITRE_ATTACK",
           "type": "string"
         },
         "framework_version": {
+          "maxLength": 32,
+          "minLength": 1,
           "type": "string"
         },
         "matrix": {
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "enum": [
+            "enterprise",
+            "mobile",
+            "ics"
+          ]
         },
         "tactic": {
           "$ref": "#/$defs/MITREItem"
@@ -1226,87 +943,6 @@
         "tactic",
         "technique"
       ],
-      "type": "object"
-    },
-    "Memory": {
-      "additionalProperties": false,
-      "properties": {
-        "operation": {
-          "type": "string"
-        },
-        "protection": {
-          "type": "string"
-        },
-        "region": {
-          "type": "string"
-        },
-        "size_bytes": {
-          "type": "integer"
-        }
-      },
-      "type": "object"
-    },
-    "Network": {
-      "additionalProperties": false,
-      "properties": {
-        "application_protocol": {
-          "type": "string"
-        },
-        "bytes_received": {
-          "type": "integer"
-        },
-        "bytes_sent": {
-          "type": "integer"
-        },
-        "destination": {
-          "$ref": "#/$defs/NetworkEndpoint"
-        },
-        "direction": {
-          "type": "string"
-        },
-        "dns": {
-          "$ref": "#/$defs/DNSFacts"
-        },
-        "http": {
-          "$ref": "#/$defs/HTTPFacts"
-        },
-        "source": {
-          "$ref": "#/$defs/NetworkEndpoint"
-        },
-        "transport_protocol": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "NetworkEndpoint": {
-      "additionalProperties": false,
-      "properties": {
-        "ip": {
-          "type": "string"
-        },
-        "port": {
-          "type": "integer"
-        }
-      },
-      "type": "object"
-    },
-    "NetworkEnrichment": {
-      "additionalProperties": false,
-      "properties": {
-        "asn": {
-          "type": "string"
-        },
-        "reputation": {
-          "type": "string"
-        },
-        "seen_before": {
-          "type": "boolean"
-        },
-        "trust_boundary_crossed": {
-          "type": "boolean"
-        }
-      },
       "type": "object"
     },
     "NormalizationRecord": {
@@ -1325,219 +961,6 @@
       ],
       "type": "object"
     },
-    "Observer": {
-      "additionalProperties": false,
-      "properties": {
-        "fqdn": {
-          "type": "string"
-        },
-        "hostname": {
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        },
-        "interface": {
-          "type": "string"
-        },
-        "ip": {
-          "type": "string"
-        },
-        "mac": {
-          "type": "string"
-        },
-        "os": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "OriginalEvidence": {
-      "additionalProperties": false,
-      "properties": {
-        "content_type": {
-          "type": "string"
-        },
-        "encoding": {
-          "type": "string"
-        },
-        "payload": {
-          "type": "string"
-        },
-        "truncated": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "content_type",
-        "encoding",
-        "payload",
-        "truncated"
-      ],
-      "type": "object"
-    },
-    "ParentProcess": {
-      "additionalProperties": false,
-      "properties": {
-        "name": {
-          "type": "string"
-        },
-        "pid": {
-          "type": "integer"
-        }
-      },
-      "type": "object"
-    },
-    "PipelineMetadata": {
-      "additionalProperties": false,
-      "properties": {
-        "contract": {
-          "$ref": "#/$defs/ContractMetadata"
-        },
-        "deduplication_key": {
-          "type": "string"
-        },
-        "dropped_fields": {
-          "items": {
-            "$ref": "#/$defs/DroppedField"
-          },
-          "type": "array"
-        },
-        "parent_event_ids": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "processing": {
-          "items": {
-            "$ref": "#/$defs/ProcessingRecord"
-          },
-          "type": "array"
-        },
-        "root_event_id": {
-          "type": "string"
-        },
-        "stage": {
-          "type": "string"
-        },
-        "trace_id": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "contract",
-        "stage",
-        "trace_id"
-      ],
-      "type": "object"
-    },
-    "Process": {
-      "additionalProperties": false,
-      "properties": {
-        "command_line": {
-          "type": "string"
-        },
-        "executable": {
-          "type": "string"
-        },
-        "hash": {
-          "$ref": "#/$defs/Hash"
-        },
-        "name": {
-          "type": "string"
-        },
-        "parent": {
-          "$ref": "#/$defs/ParentProcess"
-        },
-        "pid": {
-          "type": "integer"
-        },
-        "resource": {
-          "$ref": "#/$defs/ProcessResource"
-        }
-      },
-      "type": "object"
-    },
-    "ProcessResource": {
-      "additionalProperties": false,
-      "properties": {
-        "cpu_percent": {
-          "type": "number"
-        },
-        "memory_bytes": {
-          "type": "integer"
-        }
-      },
-      "type": "object"
-    },
-    "ProcessingRecord": {
-      "additionalProperties": false,
-      "properties": {
-        "processed_at": {
-          "format": "date-time",
-          "type": "string"
-        },
-        "service": {
-          "$ref": "#/$defs/ServiceMetadata"
-        },
-        "stage": {
-          "type": "string"
-        },
-        "status": {
-          "type": "string"
-        },
-        "warnings": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        }
-      },
-      "required": [
-        "stage",
-        "service",
-        "processed_at",
-        "status"
-      ],
-      "type": "object"
-    },
-    "Registry": {
-      "additionalProperties": false,
-      "properties": {
-        "action": {
-          "type": "string"
-        },
-        "key": {
-          "type": "string"
-        },
-        "value_data": {
-          "type": "string"
-        },
-        "value_name": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "RiskEnrichment": {
-      "additionalProperties": false,
-      "properties": {
-        "factors": {
-          "items": {
-            "$ref": "#/$defs/RiskFactor"
-          },
-          "type": "array"
-        },
-        "level": {
-          "type": "string"
-        },
-        "score": {
-          "type": "number"
-        }
-      },
-      "type": "object"
-    },
     "RiskFactor": {
       "additionalProperties": false,
       "properties": {
@@ -1554,22 +977,11 @@
       ],
       "type": "object"
     },
-    "RuleManifestMetadata": {
-      "additionalProperties": false,
-      "properties": {
-        "digest": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "digest"
-      ],
-      "type": "object"
-    },
     "SchemaMetadata": {
       "additionalProperties": false,
       "properties": {
         "fingerprint": {
+          "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
         "name": {
@@ -1590,6 +1002,7 @@
       "additionalProperties": false,
       "properties": {
         "name": {
+          "const": "ade-engine",
           "type": "string"
         },
         "version": {
@@ -1602,284 +1015,6 @@
       ],
       "type": "object"
     },
-    "Target": {
-      "additionalProperties": false,
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "type": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "TaxonomyMetadata": {
-      "additionalProperties": false,
-      "properties": {
-        "version": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "version"
-      ],
-      "type": "object"
-    },
-    "TenantClaim": {
-      "additionalProperties": false,
-      "properties": {
-        "id": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "id"
-      ],
-      "type": "object"
-    },
-    "ThreatEnrichment": {
-      "additionalProperties": false,
-      "properties": {
-        "indicators": {
-          "items": {
-            "$ref": "#/$defs/ThreatIndicator"
-          },
-          "type": "array"
-        },
-        "mitre": {
-          "items": {
-            "$ref": "#/$defs/MITREMapping"
-          },
-          "type": "array"
-        }
-      },
-      "type": "object"
-    },
-    "ThreatIndicator": {
-      "additionalProperties": false,
-      "properties": {
-        "confidence": {
-          "type": "number"
-        },
-        "reputation": {
-          "type": "string"
-        },
-        "type": {
-          "type": "string"
-        },
-        "value": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "type",
-        "value"
-      ],
-      "type": "object"
-    },
-    "TransportAgent": {
-      "additionalProperties": false,
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "labels": {
-          "additionalProperties": {
-            "type": "string"
-          },
-          "type": "object"
-        },
-        "version": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "TransportMetadata": {
-      "additionalProperties": false,
-      "properties": {
-        "agent": {
-          "$ref": "#/$defs/TransportAgent"
-        },
-        "auth": {
-          "$ref": "#/$defs/AuthMetadata"
-        },
-        "batch": {
-          "$ref": "#/$defs/EventBatch"
-        },
-        "ingestion_id": {
-          "type": "string"
-        },
-        "ingress": {
-          "$ref": "#/$defs/IngressMetadata"
-        },
-        "received_at": {
-          "format": "date-time",
-          "type": "string"
-        },
-        "source": {
-          "$ref": "#/$defs/TransportSource"
-        },
-        "tenant_id": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "TransportSource": {
-      "additionalProperties": false,
-      "properties": {
-        "kind": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "UnifiedEventV2": {
-      "additionalProperties": false,
-      "properties": {
-        "enrichment": {
-          "$ref": "#/$defs/EnrichmentMetadata"
-        },
-        "event": {
-          "$ref": "#/$defs/BusinessEvent"
-        },
-        "pipeline": {
-          "$ref": "#/$defs/PipelineMetadata"
-        },
-        "transport": {
-          "$ref": "#/$defs/TransportMetadata"
-        },
-        "validation": {
-          "$ref": "#/$defs/ValidationMetadata"
-        }
-      },
-      "required": [
-        "transport",
-        "event",
-        "pipeline",
-        "enrichment",
-        "validation"
-      ],
-      "type": "object"
-    },
-    "ValidationError": {
-      "additionalProperties": false,
-      "properties": {
-        "actual_type": {
-          "type": "string"
-        },
-        "cause_code": {
-          "type": "string"
-        },
-        "code": {
-          "type": "string"
-        },
-        "disposition": {
-          "enum": [
-            "reject",
-            "dlq",
-            "security_quarantine",
-            "operational_quarantine",
-            "local_hold"
-          ],
-          "type": "string"
-        },
-        "error_type": {
-          "enum": [
-            "transport_error",
-            "authentication_error",
-            "batch_error",
-            "schema_error",
-            "business_error",
-            "security_error",
-            "enrichment_error",
-            "output_error",
-            "dependency_error",
-            "internal_error"
-          ],
-          "type": "string"
-        },
-        "expected": {
-          "type": "string"
-        },
-        "layer": {
-          "enum": [
-            "transport",
-            "authentication",
-            "batch",
-            "schema",
-            "business",
-            "security",
-            "enrichment",
-            "output"
-          ],
-          "type": "string"
-        },
-        "message": {
-          "type": "string"
-        },
-        "path": {
-          "type": "string"
-        },
-        "profile": {
-          "enum": [
-            "agent-v2",
-            "ingress-v2",
-            "parsed-v2",
-            "enriched-v2"
-          ],
-          "type": "string"
-        },
-        "retryability": {
-          "enum": [
-            "never",
-            "transient",
-            "after_configuration",
-            "safe_replay"
-          ],
-          "type": "string"
-        },
-        "rule_id": {
-          "type": "string"
-        },
-        "rule_version": {
-          "type": "string"
-        },
-        "scope": {
-          "enum": [
-            "request",
-            "batch",
-            "event",
-            "field",
-            "output",
-            "dependency"
-          ],
-          "type": "string"
-        }
-      },
-      "required": [
-        "code",
-        "error_type",
-        "layer",
-        "profile",
-        "path",
-        "message",
-        "scope",
-        "retryability",
-        "disposition",
-        "rule_id",
-        "rule_version"
-      ],
-      "type": "object"
-    },
     "ValidationIssue": {
       "additionalProperties": false,
       "properties": {
@@ -1887,7 +1022,14 @@
           "type": "string"
         },
         "message": {
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "path": {
           "type": "string"
@@ -1911,6 +1053,7 @@
       "additionalProperties": false,
       "properties": {
         "canonical_hash": {
+          "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
         "issues": {
@@ -1926,11 +1069,14 @@
           "type": "array"
         },
         "profile": {
+          "const": "finding-v1",
           "enum": [
             "agent-v2",
             "ingress-v2",
             "parsed-v2",
-            "enriched-v2"
+            "enriched-v2",
+            "finding-v1",
+            "incident-v1"
           ],
           "type": "string"
         },
@@ -1947,6 +1093,7 @@
         },
         "validated_at": {
           "format": "date-time",
+          "pattern": "Z$",
           "type": "string"
         },
         "validator": {
@@ -1972,272 +1119,11 @@
       ],
       "type": "object"
     },
-    "ValidationNormalizationRecord": {
-      "additionalProperties": false,
-      "properties": {
-        "after_digest": {
-          "type": "string"
-        },
-        "before_digest": {
-          "type": "string"
-        },
-        "path": {
-          "type": "string"
-        },
-        "rule": {
-          "type": "string"
-        },
-        "source_path": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "path",
-        "rule"
-      ],
-      "type": "object"
-    },
-    "ValidationResult": {
-      "additionalProperties": false,
-      "properties": {
-        "boundary": {
-          "enum": [
-            "agent",
-            "ingress",
-            "parser_output",
-            "enricher_output",
-            "consumer_attestation",
-            "storage_output"
-          ],
-          "type": "string"
-        },
-        "canonical_hash": {
-          "type": "string"
-        },
-        "duration": {
-          "format": "duration",
-          "type": "string"
-        },
-        "errors": {
-          "items": {
-            "$ref": "#/$defs/ValidationError"
-          },
-          "type": "array"
-        },
-        "input_digest": {
-          "type": "string"
-        },
-        "issue_limit_reached": {
-          "type": "boolean"
-        },
-        "layers": {
-          "items": {
-            "$ref": "#/$defs/LayerOutcome"
-          },
-          "type": "array"
-        },
-        "normalizations": {
-          "items": {
-            "$ref": "#/$defs/ValidationNormalizationRecord"
-          },
-          "type": "array"
-        },
-        "profile": {
-          "enum": [
-            "agent-v2",
-            "ingress-v2",
-            "parsed-v2",
-            "enriched-v2"
-          ],
-          "type": "string"
-        },
-        "rule_manifest": {
-          "$ref": "#/$defs/RuleManifestMetadata"
-        },
-        "schema": {
-          "$ref": "#/$defs/SchemaMetadata"
-        },
-        "started_at": {
-          "format": "date-time",
-          "type": "string"
-        },
-        "status": {
-          "enum": [
-            "valid",
-            "valid_with_warnings",
-            "invalid",
-            "dependency_unavailable"
-          ],
-          "type": "string"
-        },
-        "taxonomy": {
-          "$ref": "#/$defs/TaxonomyMetadata"
-        },
-        "validated_at": {
-          "format": "date-time",
-          "type": "string"
-        },
-        "validator": {
-          "$ref": "#/$defs/ValidatorMetadata"
-        },
-        "warnings": {
-          "items": {
-            "$ref": "#/$defs/ValidationWarning"
-          },
-          "type": "array"
-        }
-      },
-      "required": [
-        "status",
-        "profile",
-        "boundary",
-        "validator",
-        "rule_manifest",
-        "schema",
-        "taxonomy",
-        "started_at",
-        "validated_at",
-        "duration",
-        "layers",
-        "errors",
-        "warnings",
-        "normalizations",
-        "issue_limit_reached"
-      ],
-      "type": "object"
-    },
-    "ValidationSummary": {
-      "additionalProperties": false,
-      "properties": {
-        "boundary": {
-          "enum": [
-            "agent",
-            "ingress",
-            "parser_output",
-            "enricher_output",
-            "consumer_attestation",
-            "storage_output"
-          ],
-          "type": "string"
-        },
-        "duration": {
-          "format": "duration",
-          "type": "string"
-        },
-        "error_count": {
-          "type": "integer"
-        },
-        "issue_limit_reached": {
-          "type": "boolean"
-        },
-        "profile": {
-          "enum": [
-            "agent-v2",
-            "ingress-v2",
-            "parsed-v2",
-            "enriched-v2"
-          ],
-          "type": "string"
-        },
-        "status": {
-          "enum": [
-            "valid",
-            "valid_with_warnings",
-            "invalid",
-            "dependency_unavailable"
-          ],
-          "type": "string"
-        },
-        "warning_count": {
-          "type": "integer"
-        }
-      },
-      "required": [
-        "status",
-        "profile",
-        "boundary",
-        "error_count",
-        "warning_count",
-        "duration",
-        "issue_limit_reached"
-      ],
-      "type": "object"
-    },
-    "ValidationWarning": {
-      "additionalProperties": false,
-      "properties": {
-        "code": {
-          "type": "string"
-        },
-        "continuation": {
-          "enum": [
-            "continue"
-          ],
-          "type": "string"
-        },
-        "layer": {
-          "enum": [
-            "transport",
-            "authentication",
-            "batch",
-            "schema",
-            "business",
-            "security",
-            "enrichment",
-            "output"
-          ],
-          "type": "string"
-        },
-        "message": {
-          "type": "string"
-        },
-        "path": {
-          "type": "string"
-        },
-        "profile": {
-          "enum": [
-            "agent-v2",
-            "ingress-v2",
-            "parsed-v2",
-            "enriched-v2"
-          ],
-          "type": "string"
-        },
-        "rule_id": {
-          "type": "string"
-        },
-        "rule_version": {
-          "type": "string"
-        },
-        "scope": {
-          "enum": [
-            "request",
-            "batch",
-            "event",
-            "field",
-            "output",
-            "dependency"
-          ],
-          "type": "string"
-        }
-      },
-      "required": [
-        "code",
-        "layer",
-        "profile",
-        "path",
-        "message",
-        "scope",
-        "rule_id",
-        "rule_version",
-        "continuation"
-      ],
-      "type": "object"
-    },
     "ValidatorMetadata": {
       "additionalProperties": false,
       "properties": {
         "name": {
+          "const": "ade-engine",
           "type": "string"
         },
         "version": {
@@ -2255,9 +1141,36 @@
   "$ref": "#/$defs/DetectionFindingV1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "DetectionFindingV1",
+  "x-cyclosec-approval-reference": "docs/detection_finding_v1.md",
+  "x-cyclosec-artifact-type": "detection_finding",
+  "x-cyclosec-build-provenance": "schemac/0.3.0",
+  "x-cyclosec-bundle-version": "2.1.0",
+  "x-cyclosec-canonical-excluded-fields": [
+    "validation",
+    "attestation"
+  ],
+  "x-cyclosec-compatibility": "BACKWARD_TRANSITIVE",
   "x-cyclosec-content-type": "application/json",
   "x-cyclosec-contract-name": "DetectionFinding",
   "x-cyclosec-contract-version": "1.0.0",
-  "x-cyclosec-idl-fingerprint": "3498b511686d152ad4a0054343faa31f4f0c14ce3fb35b244edb21084ef81eb7",
-  "x-cyclosec-registry-subject": "cyclosec.detection-finding-v1"
+  "x-cyclosec-generator-version": "0.3.0",
+  "x-cyclosec-idl-fingerprint": "2c33672ed363ee5f92d3ed6d940278ad0e68b7097e7437f33ac3227c12ce2cad",
+  "x-cyclosec-kafka-key-fields": [
+    "tenant_id",
+    "event_ref.event_id"
+  ],
+  "x-cyclosec-kafka-topic": "cyclosec.detection.findings.v1",
+  "x-cyclosec-ownership-digest-source": "runtime:ownership/ownership.cyschema.yaml",
+  "x-cyclosec-ownership-manifest-digest": "a93122c998e380286bba85b527cd04811f9c04f56cdf02f769015a63175e64c5",
+  "x-cyclosec-ownership-policy": "detection-finding-v1",
+  "x-cyclosec-reader-version-range": "\u003e=1.0.0 \u003c2.0.0",
+  "x-cyclosec-registry-subject": "cyclosec.detection.findings.v1",
+  "x-cyclosec-release-requires-unpublished-subject": true,
+  "x-cyclosec-rule-digest-source": "runtime:rules/validation_rules.cyschema.yaml",
+  "x-cyclosec-rule-manifest-digest": "ea26d62b320c5c21b8b2a7f38a190479000f2de3d283dea5290a3219c40e4feb",
+  "x-cyclosec-rule-set": "detection-finding-v1",
+  "x-cyclosec-taxonomy-version": "2.1.0",
+  "x-cyclosec-validation-profile": "finding-v1",
+  "x-cyclosec-validation-profile-digest": "971b8945903cd308eb915b084a3fc552bf13cb5766a491e88fb9b1a8ea7cdede",
+  "x-cyclosec-writer-version-range": "\u003e=1.0.0 \u003c2.0.0"
 }

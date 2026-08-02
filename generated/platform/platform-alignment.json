@@ -1,0 +1,217 @@
+{
+  "architecture_change": false,
+  "bundle_version": "2.1.0",
+  "cde_implemented": false,
+  "components": [
+    {
+      "component": "ade-engine",
+      "consumes": [
+        "cyclosec.events.parsed.v2"
+      ],
+      "contracts": [
+        "DetectionFindingV1"
+      ],
+      "produces": [
+        "cyclosec.detection.findings.v1"
+      ],
+      "role": "producer"
+    },
+    {
+      "component": "ai-engine",
+      "consumes": [
+        "cyclosec.incidents.v1"
+      ],
+      "contracts": [
+        "IncidentV1"
+      ],
+      "role": "consumer"
+    },
+    {
+      "component": "decision-engine",
+      "consumes": [
+        "cyclosec.incidents.v1"
+      ],
+      "contracts": [
+        "IncidentV1"
+      ],
+      "role": "consumer"
+    },
+    {
+      "component": "storage-consumer",
+      "consumes": [
+        "cyclosec.incidents.v1"
+      ],
+      "contracts": [
+        "IncidentV1"
+      ],
+      "role": "consumer",
+      "stores": [
+        "IncidentV1"
+      ]
+    },
+    {
+      "component": "schema-registry",
+      "registers": [
+        "cyclosec.detection.findings.v1",
+        "cyclosec.incidents.v1"
+      ],
+      "role": "registry"
+    }
+  ],
+  "configuration": {
+    "required_runtime_env": [
+      "CYCLOSEC_SCHEMA_REGISTRY_URL",
+      "CYCLOSEC_KAFKA_BOOTSTRAP_SERVERS",
+      "CYCLOSEC_INCIDENT_TOPIC",
+      "CYCLOSEC_DETECTION_FINDING_TOPIC"
+    ],
+    "topic_env_defaults": {
+      "CYCLOSEC_DETECTION_FINDING_TOPIC": "cyclosec.detection.findings.v1",
+      "CYCLOSEC_INCIDENT_TOPIC": "cyclosec.incidents.v1"
+    }
+  },
+  "health_checks": [
+    {
+      "checks": [
+        "schema_registry_read",
+        "incident_topic_readiness"
+      ],
+      "component": "ai-engine"
+    },
+    {
+      "checks": [
+        "schema_registry_read",
+        "incident_topic_readiness"
+      ],
+      "component": "decision-engine"
+    },
+    {
+      "checks": [
+        "schema_registry_read",
+        "incident_topic_readiness",
+        "incident_store_write_path"
+      ],
+      "component": "storage-consumer"
+    }
+  ],
+  "idl_fingerprint": "2c33672ed363ee5f92d3ed6d940278ad0e68b7097e7437f33ac3227c12ce2cad",
+  "observability": {
+    "logs": [
+      "contract_name",
+      "contract_version",
+      "schema_fingerprint",
+      "kafka_topic",
+      "tenant_id",
+      "trace_id"
+    ],
+    "metrics": [
+      "cyclosec_schema_records_consumed_total{contract=\"Incident\",version=\"1.0.0\"}",
+      "cyclosec_schema_validation_failures_total{contract=\"Incident\",version=\"1.0.0\"}",
+      "cyclosec_kafka_consumer_lag{topic=\"cyclosec.incidents.v1\"}"
+    ],
+    "tracing": [
+      "kafka.headers.trace-id",
+      "incident.trace.trace_id",
+      "incident.event_refs.trace_id"
+    ]
+  },
+  "phase": "phase_3_platform_alignment",
+  "rollback": {
+    "disable_consumers": [
+      "ai-engine",
+      "decision-engine",
+      "storage-consumer"
+    ],
+    "preserve_subjects": [
+      "cyclosec.detection.findings.v1",
+      "cyclosec.incidents.v1"
+    ],
+    "preserve_topics": [
+      "cyclosec.detection.findings.v1",
+      "cyclosec.incidents.v1"
+    ],
+    "schema_action": "do_not_delete_registered_subjects; revert consumer topic configuration only"
+  },
+  "topics": [
+    {
+      "artifact_type": "detection_finding",
+      "bundle_version": "2.1.0",
+      "canonical_excluded_fields": [
+        "validation",
+        "attestation"
+      ],
+      "compatibility": "BACKWARD_TRANSITIVE",
+      "consumers": [
+        "cde-engine"
+      ],
+      "contract_name": "DetectionFinding",
+      "contract_version": "1.0.0",
+      "generated_artifacts": {
+        "avro": "generated/avro/detection_finding_v1.avsc",
+        "docs": "generated/docs/detection_finding_v1.md",
+        "json_schema": "generated/json-schema/detection_finding_v1.schema.json"
+      },
+      "headers": [
+        "content-type",
+        "schema-id",
+        "schema-version",
+        "trace-id",
+        "tenant-id",
+        "producer"
+      ],
+      "key_fields": [
+        "tenant_id",
+        "event_ref.event_id"
+      ],
+      "name": "cyclosec.detection.findings.v1",
+      "producer": "ade-engine",
+      "registry_subject": "cyclosec.detection.findings.v1",
+      "serialization": [
+        "JSON",
+        "AVRO"
+      ],
+      "validation_profile": "finding-v1"
+    },
+    {
+      "artifact_type": "incident",
+      "bundle_version": "2.1.0",
+      "canonical_excluded_fields": [
+        "validation",
+        "attestation"
+      ],
+      "compatibility": "BACKWARD_TRANSITIVE",
+      "consumers": [
+        "ai-engine",
+        "decision-engine",
+        "storage-consumer"
+      ],
+      "contract_name": "Incident",
+      "contract_version": "1.0.0",
+      "generated_artifacts": {
+        "avro": "generated/avro/incident_v1.avsc",
+        "docs": "generated/docs/incident_v1.md",
+        "json_schema": "generated/json-schema/incident_v1.schema.json"
+      },
+      "headers": [
+        "content-type",
+        "schema-id",
+        "schema-version",
+        "trace-id",
+        "tenant-id",
+        "producer"
+      ],
+      "key_fields": [
+        "tenant_id",
+        "incident_id"
+      ],
+      "name": "cyclosec.incidents.v1",
+      "producer": "cde-engine",
+      "registry_subject": "cyclosec.incidents.v1",
+      "serialization": [
+        "JSON",
+        "AVRO"
+      ],
+      "validation_profile": "incident-v1"
+    }
+  ]
+}

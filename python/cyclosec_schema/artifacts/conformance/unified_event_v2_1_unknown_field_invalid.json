@@ -84,7 +84,7 @@
     "normalizations": [],
     "profile": "parsed-v2",
     "schema": {
-      "fingerprint": "6fa00b71291739bba3846c3d0a1ad018e8869d7a3e795f26ada1a8e176b751ea",
+      "fingerprint": "f6fe88429580e4089e355038c3509760ef82b2c28a04ad2e934fcfc58d353023",
       "name": "UnifiedEvent",
       "version": "2.1.0"
     },

@@ -1,0 +1,1279 @@
+{
+  "$defs": {
+    "ArtifactMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "bundle_version": {
+          "const": "2.1.0",
+          "type": "string"
+        },
+        "contract_name": {
+          "const": "Incident",
+          "type": "string"
+        },
+        "contract_version": {
+          "const": "1.0.0",
+          "type": "string"
+        },
+        "generator_version": {
+          "const": "0.3.0",
+          "type": "string"
+        },
+        "idl_fingerprint": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "taxonomy_version": {
+          "const": "2.1.0",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract_name",
+        "contract_version",
+        "bundle_version",
+        "taxonomy_version",
+        "generator_version",
+        "idl_fingerprint"
+      ],
+      "type": "object"
+    },
+    "AttackChainStep": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "finding_refs": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 512,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "order": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "tactic_id": {
+          "type": "string"
+        },
+        "tactic_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "technique_id": {
+          "type": "string"
+        },
+        "technique_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "order",
+        "tactic_id",
+        "technique_id",
+        "finding_refs",
+        "confidence"
+      ],
+      "type": "object"
+    },
+    "ContractMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "EventReference": {
+      "additionalProperties": false,
+      "properties": {
+        "event_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "occurred_at": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "root_event_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "schema": {
+          "$ref": "#/$defs/ContractMetadata"
+        },
+        "tenant_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "trace_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "event_id",
+        "trace_id",
+        "root_event_id",
+        "occurred_at",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "EvidenceReference": {
+      "additionalProperties": false,
+      "properties": {
+        "captured_at": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "captured_at"
+      ],
+      "type": "object"
+    },
+    "FindingReference": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "detected_at": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "finding_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "rule_name": {
+          "type": "string"
+        },
+        "schema": {
+          "$ref": "#/$defs/ContractMetadata"
+        },
+        "severity": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ],
+          "type": "string"
+        },
+        "tenant_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "finding_id",
+        "tenant_id",
+        "detected_at",
+        "severity",
+        "confidence",
+        "rule_name",
+        "schema"
+      ],
+      "type": "object"
+    },
+    "IncidentAttestationMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "attested_at": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "attestor": {
+          "$ref": "#/$defs/ValidatorMetadata"
+        },
+        "canonical_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "ownership_manifest_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "profile": {
+          "const": "incident-v1",
+          "enum": [
+            "agent-v2",
+            "ingress-v2",
+            "parsed-v2",
+            "enriched-v2",
+            "finding-v1",
+            "incident-v1"
+          ],
+          "type": "string"
+        },
+        "rule_manifest_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "schema_fingerprint": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile",
+        "attested_at",
+        "attestor",
+        "canonical_hash",
+        "schema_fingerprint",
+        "rule_manifest_digest",
+        "ownership_manifest_digest"
+      ],
+      "type": "object"
+    },
+    "IncidentConsumerMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed_services": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "required_contract_version": {
+          "const": "1.0.0",
+          "type": "string"
+        }
+      },
+      "required": [
+        "allowed_services",
+        "required_contract_version"
+      ],
+      "type": "object"
+    },
+    "IncidentCorrelationRule": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "type": {
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "version",
+        "type",
+        "tags"
+      ],
+      "type": "object"
+    },
+    "IncidentEntitySummary": {
+      "additionalProperties": false,
+      "properties": {
+        "finding_count": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "first_seen": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "last_seen": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "first_seen",
+        "last_seen",
+        "finding_count"
+      ],
+      "type": "object"
+    },
+    "IncidentHostSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "finding_count": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "first_seen": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "hostname": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "ip": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_seen": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "os": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "hostname",
+        "finding_count",
+        "first_seen",
+        "last_seen"
+      ],
+      "type": "object"
+    },
+    "IncidentNetworkSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes_received": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bytes_sent": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "destination_ip": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "destination_port": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "protocol": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_ip": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "IncidentOwnershipMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "authorized_producer": {
+          "const": "cde-engine",
+          "type": "string"
+        },
+        "immutable": {
+          "const": true,
+          "type": "boolean"
+        },
+        "owner": {
+          "const": "cde",
+          "type": "string"
+        },
+        "policy_version": {
+          "const": "2.1.0",
+          "type": "string"
+        }
+      },
+      "required": [
+        "owner",
+        "policy_version",
+        "authorized_producer",
+        "immutable"
+      ],
+      "type": "object"
+    },
+    "IncidentProducerMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "produced_at": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "profile": {
+          "const": "incident-v1",
+          "enum": [
+            "agent-v2",
+            "ingress-v2",
+            "parsed-v2",
+            "enriched-v2",
+            "finding-v1",
+            "incident-v1"
+          ],
+          "type": "string"
+        },
+        "service": {
+          "$ref": "#/$defs/ServiceMetadata"
+        }
+      },
+      "required": [
+        "service",
+        "produced_at",
+        "profile"
+      ],
+      "type": "object"
+    },
+    "IncidentRecommendation": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "type": "string"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "priority": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "action",
+        "priority"
+      ],
+      "type": "object"
+    },
+    "IncidentTimelineEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "entity_refs": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finding_refs": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "kind",
+        "summary"
+      ],
+      "type": "object"
+    },
+    "IncidentTraceMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "parent_span_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "span_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trace_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "trace_id"
+      ],
+      "type": "object"
+    },
+    "IncidentUserSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finding_count": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "first_seen": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "last_seen": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "privilege": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "user_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "user_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "user_id",
+        "finding_count",
+        "first_seen",
+        "last_seen"
+      ],
+      "type": "object"
+    },
+    "IncidentV1": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_type": {
+          "const": "incident",
+          "type": "string"
+        },
+        "attack_chain": {
+          "items": {
+            "$ref": "#/$defs/AttackChainStep"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "attestation": {
+          "$ref": "#/$defs/IncidentAttestationMetadata"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "consumer": {
+          "$ref": "#/$defs/IncidentConsumerMetadata"
+        },
+        "correlation_rule": {
+          "$ref": "#/$defs/IncidentCorrelationRule"
+        },
+        "created_at": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "entities": {
+          "items": {
+            "$ref": "#/$defs/IncidentEntitySummary"
+          },
+          "maxItems": 256,
+          "type": "array"
+        },
+        "event_refs": {
+          "items": {
+            "$ref": "#/$defs/EventReference"
+          },
+          "maxItems": 512,
+          "minItems": 1,
+          "type": "array"
+        },
+        "evidence_refs": {
+          "items": {
+            "$ref": "#/$defs/EvidenceReference"
+          },
+          "maxItems": 256,
+          "type": "array"
+        },
+        "finding_refs": {
+          "items": {
+            "$ref": "#/$defs/FindingReference"
+          },
+          "maxItems": 512,
+          "minItems": 1,
+          "type": "array"
+        },
+        "hosts": {
+          "items": {
+            "$ref": "#/$defs/IncidentHostSummary"
+          },
+          "maxItems": 128,
+          "type": "array"
+        },
+        "incident_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "mitre": {
+          "items": {
+            "$ref": "#/$defs/MITREMapping"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "networks": {
+          "items": {
+            "$ref": "#/$defs/IncidentNetworkSummary"
+          },
+          "maxItems": 128,
+          "type": "array"
+        },
+        "ownership": {
+          "$ref": "#/$defs/IncidentOwnershipMetadata"
+        },
+        "priority": {
+          "enum": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "type": "string"
+        },
+        "producer": {
+          "$ref": "#/$defs/IncidentProducerMetadata"
+        },
+        "recommendations": {
+          "items": {
+            "$ref": "#/$defs/IncidentRecommendation"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "risk_score": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ],
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "new",
+            "triaged",
+            "investigating",
+            "contained",
+            "remediated",
+            "closed"
+          ],
+          "type": "string"
+        },
+        "tenant_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "timeline": {
+          "items": {
+            "$ref": "#/$defs/IncidentTimelineEntry"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "type": "array"
+        },
+        "trace": {
+          "$ref": "#/$defs/IncidentTraceMetadata"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "users": {
+          "items": {
+            "$ref": "#/$defs/IncidentUserSummary"
+          },
+          "maxItems": 128,
+          "type": "array"
+        },
+        "validation": {
+          "$ref": "#/$defs/ValidationMetadata"
+        },
+        "versions": {
+          "$ref": "#/$defs/IncidentVersionMetadata"
+        }
+      },
+      "required": [
+        "artifact_type",
+        "schema_version",
+        "incident_id",
+        "tenant_id",
+        "severity",
+        "priority",
+        "confidence",
+        "status",
+        "risk_score",
+        "created_at",
+        "updated_at",
+        "timeline",
+        "finding_refs",
+        "entities",
+        "hosts",
+        "users",
+        "networks",
+        "mitre",
+        "correlation_rule",
+        "recommendations",
+        "attack_chain",
+        "evidence_refs",
+        "event_refs",
+        "trace",
+        "versions",
+        "validation",
+        "ownership",
+        "attestation",
+        "producer",
+        "consumer"
+      ],
+      "type": "object"
+    },
+    "IncidentVersionMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/ArtifactMetadata"
+        },
+        "correlation_version": {
+          "type": "string"
+        },
+        "validation_rules_version": {
+          "const": "2.1.0",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact",
+        "correlation_version",
+        "validation_rules_version"
+      ],
+      "type": "object"
+    },
+    "MITREItem": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^(TA[0-9]{4}|T[0-9]{4}(?:\\.[0-9]{3})?)$",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "maxLength": 256,
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "MITREMapping": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "maximum": 1,
+          "minimum": 0
+        },
+        "framework": {
+          "const": "MITRE_ATTACK",
+          "type": "string"
+        },
+        "framework_version": {
+          "maxLength": 32,
+          "minLength": 1,
+          "type": "string"
+        },
+        "matrix": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "enum": [
+            "enterprise",
+            "mobile",
+            "ics"
+          ]
+        },
+        "tactic": {
+          "$ref": "#/$defs/MITREItem"
+        },
+        "technique": {
+          "$ref": "#/$defs/MITREItem"
+        }
+      },
+      "required": [
+        "framework",
+        "framework_version",
+        "tactic",
+        "technique"
+      ],
+      "type": "object"
+    },
+    "NormalizationRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "rule": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "rule"
+      ],
+      "type": "object"
+    },
+    "SchemaMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "fingerprint": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "fingerprint"
+      ],
+      "type": "object"
+    },
+    "ServiceMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "ValidationIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "severity"
+      ],
+      "type": "object"
+    },
+    "ValidationMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "canonical_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/ValidationIssue"
+          },
+          "type": "array"
+        },
+        "normalizations": {
+          "items": {
+            "$ref": "#/$defs/NormalizationRecord"
+          },
+          "type": "array"
+        },
+        "profile": {
+          "const": "incident-v1",
+          "enum": [
+            "agent-v2",
+            "ingress-v2",
+            "parsed-v2",
+            "enriched-v2",
+            "finding-v1",
+            "incident-v1"
+          ],
+          "type": "string"
+        },
+        "schema": {
+          "$ref": "#/$defs/SchemaMetadata"
+        },
+        "status": {
+          "enum": [
+            "valid",
+            "valid_with_warnings",
+            "invalid"
+          ],
+          "type": "string"
+        },
+        "validated_at": {
+          "format": "date-time",
+          "pattern": "Z$",
+          "type": "string"
+        },
+        "validator": {
+          "$ref": "#/$defs/ValidatorMetadata"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "profile",
+        "validated_at",
+        "validator",
+        "schema",
+        "issues",
+        "warnings",
+        "normalizations",
+        "canonical_hash"
+      ],
+      "type": "object"
+    },
+    "ValidatorMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "cde-engine",
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://schemas.cyclosec.internal/incident_v1.schema.json",
+  "$ref": "#/$defs/IncidentV1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "IncidentV1",
+  "x-cyclosec-approval-reference": "docs/incident_v1.md",
+  "x-cyclosec-artifact-type": "incident",
+  "x-cyclosec-build-provenance": "schemac/0.3.0",
+  "x-cyclosec-bundle-version": "2.1.0",
+  "x-cyclosec-canonical-excluded-fields": [
+    "validation",
+    "attestation"
+  ],
+  "x-cyclosec-compatibility": "BACKWARD_TRANSITIVE",
+  "x-cyclosec-content-type": "application/json",
+  "x-cyclosec-contract-name": "Incident",
+  "x-cyclosec-contract-version": "1.0.0",
+  "x-cyclosec-generator-version": "0.3.0",
+  "x-cyclosec-idl-fingerprint": "2c33672ed363ee5f92d3ed6d940278ad0e68b7097e7437f33ac3227c12ce2cad",
+  "x-cyclosec-kafka-key-fields": [
+    "tenant_id",
+    "incident_id"
+  ],
+  "x-cyclosec-kafka-topic": "cyclosec.incidents.v1",
+  "x-cyclosec-ownership-digest-source": "runtime:ownership/ownership.cyschema.yaml",
+  "x-cyclosec-ownership-manifest-digest": "a93122c998e380286bba85b527cd04811f9c04f56cdf02f769015a63175e64c5",
+  "x-cyclosec-ownership-policy": "incident-v1",
+  "x-cyclosec-reader-version-range": "\u003e=1.0.0 \u003c2.0.0",
+  "x-cyclosec-registry-subject": "cyclosec.incidents.v1",
+  "x-cyclosec-release-requires-unpublished-subject": true,
+  "x-cyclosec-rule-digest-source": "runtime:rules/validation_rules.cyschema.yaml",
+  "x-cyclosec-rule-manifest-digest": "ea26d62b320c5c21b8b2a7f38a190479000f2de3d283dea5290a3219c40e4feb",
+  "x-cyclosec-rule-set": "incident-v1",
+  "x-cyclosec-taxonomy-version": "2.1.0",
+  "x-cyclosec-validation-profile": "incident-v1",
+  "x-cyclosec-validation-profile-digest": "971b8945903cd308eb915b084a3fc552bf13cb5766a491e88fb9b1a8ea7cdede",
+  "x-cyclosec-writer-version-range": "\u003e=1.0.0 \u003c2.0.0"
+}
