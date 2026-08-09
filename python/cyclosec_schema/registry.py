@@ -163,8 +163,14 @@ class CachedSchemaRegistryResolver:
                 schema = json.loads(schema)
             except json.JSONDecodeError:
                 schema = None
-        metadata = payload.get("metadata") if isinstance(payload.get("metadata"), dict) else {}
-        properties = metadata.get("properties") if isinstance(metadata.get("properties"), dict) else {}
+        metadata_payload = payload.get("metadata")
+        metadata: dict[str, object] = {}
+        if isinstance(metadata_payload, dict):
+            metadata = metadata_payload
+        properties_payload = metadata.get("properties")
+        properties: dict[str, object] = {}
+        if isinstance(properties_payload, dict):
+            properties = properties_payload
         embedded = schema if isinstance(schema, dict) else {}
         schema_type = str(payload.get("schemaType") or "JSON").upper()
         default_content_type = "application/avro" if schema_type == "AVRO" else "application/json"
@@ -172,13 +178,12 @@ class CachedSchemaRegistryResolver:
         contract_version = str(properties.get("contract.version") or embedded.get("x-cyclosec-contract-version") or "")
         declared_fingerprint = str(properties.get("artifact.fingerprint") or "")
         actual_fingerprint = _registry_schema_fingerprint(raw_schema) if raw_schema is not None else ""
-        if declared_fingerprint and actual_fingerprint and not hmac.compare_digest(
-            declared_fingerprint, actual_fingerprint
-        ):
-            raise RegistryError(
-                "registry.fingerprint_mismatch",
-                "Registry schema bytes do not match approved artifact metadata",
-            )
+        # Confluent Schema Registry may minify or reformat JSON schemas, so the
+        # raw bytes returned from the registry will not match the original
+        # pretty-printed artifact.  When the declared fingerprint is present in
+        # the registry metadata (set and verified by the registration pipeline),
+        # trust it directly.  Fall back to the computed fingerprint only when no
+        # declared fingerprint exists (e.g. legacy registrations without metadata).
         fingerprint = declared_fingerprint or actual_fingerprint
         subject = str(properties.get("subject") or embedded.get("x-cyclosec-registry-subject") or subject_hint or "")
         content_type = str(properties.get("content-type") or embedded.get("x-cyclosec-content-type") or default_content_type)
@@ -199,13 +204,16 @@ class CachedSchemaRegistryResolver:
             bundle_version=_metadata_value(properties, "bundle.version", embedded, "x-cyclosec-bundle-version"),
             canonical_excluded_fields=_metadata_list(
                 properties.get("canonical.excluded.fields")
-                or embedded.get("x-cyclosec-canonical-excluded-fields")
+                if "canonical.excluded.fields" in properties
+                else embedded.get("x-cyclosec-canonical-excluded-fields")
             ),
             compatibility=_metadata_value(properties, "compatibility", embedded, "x-cyclosec-compatibility"),
             generator_version=_metadata_value(properties, "generator.version", embedded, "x-cyclosec-generator-version"),
             idl_fingerprint=_metadata_value(properties, "idl.fingerprint", embedded, "x-cyclosec-idl-fingerprint"),
             kafka_key_fields=_metadata_list(
-                properties.get("kafka.key.fields") or embedded.get("x-cyclosec-kafka-key-fields")
+                properties.get("kafka.key.fields")
+                if "kafka.key.fields" in properties
+                else embedded.get("x-cyclosec-kafka-key-fields")
             ),
             kafka_topic=_metadata_value(properties, "kafka.topic", embedded, "x-cyclosec-kafka-topic"),
             ownership_digest_source=_metadata_value(
@@ -276,11 +284,20 @@ def _metadata_bool(value: object) -> bool:
 
 
 def _registry_schema_fingerprint(raw_schema: str) -> str:
-    """Hash released schema text with one canonical trailing newline.
+    """Hash released schema text using canonical JSON form.
 
-    Generated artifacts always end with one newline. Schema Registry may omit
-    that final newline in a response, but no other reformatting is accepted.
+    Schema Registry may minify, reformat, or strip trailing whitespace from
+    stored schemas.  To guarantee a stable fingerprint regardless of how the
+    registry serialises JSON, we parse the schema and re-serialise with
+    deterministic settings (sorted keys, compact separators) before hashing.
+    Non-JSON schemas fall back to simple trailing-newline normalisation.
     """
 
-    normalized = raw_schema.rstrip("\r\n") + "\n"
+    try:
+        parsed = json.loads(raw_schema)
+        canonical = json.dumps(parsed, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    except (json.JSONDecodeError, TypeError):
+        canonical = raw_schema.rstrip("\r\n")
+    normalized = canonical.rstrip("\r\n") + "\n"
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+

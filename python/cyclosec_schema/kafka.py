@@ -4,7 +4,7 @@ import hashlib
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, Mapping
+from typing import Any, Literal, Mapping, cast
 
 from cyclosec_schema._detection_finding_v1_generated import (
     DETECTION_FINDING_V1_TOPIC,
@@ -28,6 +28,10 @@ from cyclosec_schema.models import (
 )
 from cyclosec_schema.registry import RegistrySchemaDescriptor
 from cyclosec_schema.validation import validate_dead_letter_record
+
+FailedLayer = Literal["transport", "authentication", "batch", "schema", "business", "security", "enrichment", "output"]
+Retryability = Literal["never", "transient", "after_configuration", "safe_replay"]
+Disposition = Literal["reject", "dlq", "security_quarantine", "operational_quarantine", "local_hold"]
 
 CANONICAL_HEADER_NAMES = (
     "content-type",
@@ -167,9 +171,9 @@ def build_dead_letter_record(
         failed_at=now,
         service=ServiceMetadata(name=service_name, version=service_version),
         boundary=boundary,
-        failed_layer=failed_layer,
-        retryability=retryability,
-        disposition=disposition,
+        failed_layer=cast(FailedLayer, failed_layer),
+        retryability=cast(Retryability, retryability),
+        disposition=cast(Disposition, disposition),
         attempt_count=attempt_count,
         replay_eligible=replay_eligible,
         source=DeadLetterSource(
