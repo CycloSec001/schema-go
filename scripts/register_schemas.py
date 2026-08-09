@@ -11,6 +11,7 @@ import os
 import urllib.error
 import urllib.parse
 import urllib.request
+import time
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,9 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 DESCRIPTORS = ROOT / "generated" / "registry" / "registry-descriptors.json"
 REQUIRES_UNPUBLISHED_SUBJECT = "release.requires_unpublished_subject"
+REGISTRY_READY_PATH = "/subjects"
+REGISTRY_READY_RETRIES = 30
+REGISTRY_READY_INITIAL_DELAY_SECONDS = 2.0
 
 
 def _registration_sort_key(item: dict[str, Any]) -> tuple[str, str, str, str]:
@@ -169,6 +173,30 @@ class RegistryClient:
         return json.loads(payload) if payload else {}
 
 
+def wait_for_registry_ready(
+    client: RegistryClient,
+    *,
+    retries: int = REGISTRY_READY_RETRIES,
+    initial_delay_seconds: float = REGISTRY_READY_INITIAL_DELAY_SECONDS,
+) -> None:
+    """Block until Schema Registry responds successfully or attempts are exhausted."""
+    delay_seconds = initial_delay_seconds
+    last_error: Exception | None = None
+    for attempt in range(1, retries + 1):
+        try:
+            client.request("GET", REGISTRY_READY_PATH)
+            return
+        except Exception as exc:  # noqa: BLE001 - surface the last readiness failure
+            last_error = exc
+            if attempt == retries:
+                break
+            time.sleep(delay_seconds)
+            delay_seconds = min(delay_seconds * 2, 10.0)
+    raise RuntimeError(
+        f"Schema Registry did not become ready after {retries} attempts"
+    ) from last_error
+
+
 def _requires_unpublished_subject(item: dict[str, Any]) -> bool:
     metadata = item.get("metadata")
     if not isinstance(metadata, dict):
@@ -211,6 +239,75 @@ def verify_release_preconditions(
         )
 
 
+def _existing_registration(
+    client: RegistryClient,
+    *,
+    subject: str,
+    artifact: str,
+    schema_format: str,
+) -> dict[str, Any] | None:
+    versions = client.request(
+        "GET",
+        f"/subjects/{subject}/versions",
+        allow_not_found=True,
+    )
+    if versions is None:
+        return None
+    if not isinstance(versions, list):
+        raise RuntimeError(f"Registry returned an invalid version history for {subject}")
+    for version in versions:
+        version_document = client.request("GET", f"/subjects/{subject}/versions/{version}")
+        if not isinstance(version_document, dict):
+            raise RuntimeError(f"Registry returned an invalid version document for {subject}")
+        if version_document.get("schema") == artifact and version_document.get("schemaType") == schema_format:
+            return version_document
+    return None
+
+
+def publish_registration(
+    client: RegistryClient,
+    item: dict[str, Any],
+    artifact: str,
+) -> dict[str, Any]:
+    subject = urllib.parse.quote(item["subject"], safe="")
+    existing = _existing_registration(
+        client,
+        subject=subject,
+        artifact=artifact,
+        schema_format=item["format"],
+    )
+    if existing is not None:
+        return {
+            "subject": item["subject"],
+            "contract_version": item["contract_version"],
+            "schema_id": existing.get("id"),
+            "artifact_fingerprint": item["artifact_fingerprint"],
+            "status": "skipped",
+        }
+
+    client.request(
+        "PUT",
+        f"/config/{subject}",
+        {"compatibility": item["compatibility"]},
+    )
+    result = client.request(
+        "POST",
+        f"/subjects/{subject}/versions",
+        {
+            "schemaType": item["format"],
+            "schema": artifact,
+            "metadata": {"properties": item["metadata"]},
+        },
+    )
+    return {
+        "subject": item["subject"],
+        "contract_version": item["contract_version"],
+        "schema_id": result.get("id"),
+        "artifact_fingerprint": item["artifact_fingerprint"],
+        "status": "published",
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Register approved generated CycloSec schemas")
     parser.add_argument("--registry-url", default=os.getenv("CYCLOSEC_SCHEMA_REGISTRY_URL"))
@@ -251,33 +348,12 @@ def main() -> int:
         token=os.getenv("CYCLOSEC_SCHEMA_REGISTRY_TOKEN"),
         basic_auth=os.getenv("CYCLOSEC_SCHEMA_REGISTRY_BASIC_AUTH"),
     )
+    wait_for_registry_ready(client)
     verify_release_preconditions(client, prepared)
     published: list[dict[str, Any]] = []
     for item, artifact in prepared:
-        subject = urllib.parse.quote(item["subject"], safe="")
-        client.request(
-            "PUT",
-            f"/config/{subject}",
-            {"compatibility": item["compatibility"]},
-        )
-        result = client.request(
-            "POST",
-            f"/subjects/{subject}/versions",
-            {
-                "schemaType": item["format"],
-                "schema": artifact,
-                "metadata": {"properties": item["metadata"]},
-            },
-        )
-        published.append(
-            {
-                "subject": item["subject"],
-                "contract_version": item["contract_version"],
-                "schema_id": result.get("id"),
-                "artifact_fingerprint": item["artifact_fingerprint"],
-            }
-        )
-    print(json.dumps({"published": published}, indent=2, sort_keys=True))
+        published.append(publish_registration(client, item, artifact))
+    print(json.dumps({"registrations": published}, indent=2, sort_keys=True))
     return 0
 
 

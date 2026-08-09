@@ -25,6 +25,8 @@ RUN go run ./cmd/schemac --check \
 
 CMD ["sh", "-c", "go run ./cmd/schemac --check && go test ./... && python scripts/register_schemas.py --format JSON --dry-run && python scripts/register_schemas.py --format AVRO --dry-run && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python pytest -q -p no:cacheprovider python/tests"]
 
+FROM contract-check-build AS contract-check
+
 FROM python:3.12-alpine AS registry-init
 
 WORKDIR /contracts
@@ -33,5 +35,3 @@ COPY generated ./generated
 COPY scripts/register_schemas.py ./scripts/register_schemas.py
 
 ENTRYPOINT ["python", "/contracts/scripts/register_schemas.py"]
-
-FROM contract-check-build AS contract-check
