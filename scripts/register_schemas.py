@@ -218,7 +218,7 @@ def verify_release_preconditions(
     prepared: list[tuple[dict[str, Any], str]],
 ) -> None:
     """Verify release history constraints before making any Registry mutation."""
-    for item, _ in prepared:
+    for item, artifact in prepared:
         if not _requires_unpublished_subject(item):
             continue
         subject = urllib.parse.quote(item["subject"], safe="")
@@ -233,6 +233,15 @@ def verify_release_preconditions(
             raise RuntimeError(
                 f"Registry returned an invalid version history for {item['subject']}"
             )
+        existing = _existing_registration(
+            client,
+            subject=subject,
+            artifact=artifact,
+            schema_format=item["format"],
+            versions=versions,
+        )
+        if existing is not None:
+            continue
         raise RuntimeError(
             f"Registry subject {item['subject']} already has versions; "
             "refusing to publish a pre-release baseline replacement"
@@ -245,12 +254,14 @@ def _existing_registration(
     subject: str,
     artifact: str,
     schema_format: str,
+    versions: list[Any] | None = None,
 ) -> dict[str, Any] | None:
-    versions = client.request(
-        "GET",
-        f"/subjects/{subject}/versions",
-        allow_not_found=True,
-    )
+    if versions is None:
+        versions = client.request(
+            "GET",
+            f"/subjects/{subject}/versions",
+            allow_not_found=True,
+        )
     if versions is None:
         return None
     if not isinstance(versions, list):

@@ -140,8 +140,9 @@ def test_dry_run_fails_before_output_on_fingerprint_mismatch(
 
 
 class _RecordingRegistryClient:
-    def __init__(self, versions: object) -> None:
+    def __init__(self, versions: object, version_document: object | None = None) -> None:
         self.versions = versions
+        self.version_document = version_document or {"schema": "different", "schemaType": "JSON"}
         self.calls: list[tuple[str, str, object, bool]] = []
 
     def request(
@@ -155,6 +156,8 @@ class _RecordingRegistryClient:
         self.calls.append((method, path, body, allow_not_found))
         if method != "GET":
             raise AssertionError("release preflight must not mutate the Registry")
+        if "/versions/" in path:
+            return self.version_document
         return self.versions
 
 
@@ -223,6 +226,24 @@ def test_unpublished_subject_preflight_rejects_existing_history_without_mutation
 
     with pytest.raises(RuntimeError, match="already has versions"):
         register_schemas.verify_release_preconditions(client, [(item, "{}\n")])
+
+    assert all(method == "GET" for method, _, _, _ in client.calls)
+
+
+def test_unpublished_subject_preflight_allows_exact_existing_release(
+    tmp_path: Path,
+) -> None:
+    item = _registration(
+        tmp_path,
+        subject="cyclosec.detection.findings.v1",
+        requires_unpublished_subject=True,
+    )
+    client = _RecordingRegistryClient(
+        [1],
+        version_document={"id": 5, "schema": "{}\n", "schemaType": "JSON"},
+    )
+
+    register_schemas.verify_release_preconditions(client, [(item, "{}\n")])
 
     assert all(method == "GET" for method, _, _, _ in client.calls)
 

@@ -28,9 +28,13 @@ from cyclosec_schema._incident_v1_generated import (
 from cyclosec_schema.models import (
     CONTRACT_VERSION,
     DEAD_LETTER_SCHEMA_VERSION,
+    BusinessEvent,
     DeadLetterRecordV1,
     DetectionFindingV1,
+    EnrichmentMetadata,
     IncidentV1,
+    PipelineMetadata,
+    TransportMetadata,
     UnifiedEventV2,
 )
 from cyclosec_schema.registry import RegistrySchemaDescriptor
@@ -86,9 +90,28 @@ def _model_json_dict(model: Any) -> dict[str, Any]:
     return model.model_dump(mode="json", by_alias=True, exclude_none=True)
 
 
+def _canonical_event_sections(event: UnifiedEventV2 | Mapping[str, Any]) -> dict[str, Any]:
+    if isinstance(event, UnifiedEventV2):
+        document = _model_json_dict(event)
+    else:
+        document = dict(event)
+
+    section_models = (
+        ("transport", TransportMetadata),
+        ("event", BusinessEvent),
+        ("pipeline", PipelineMetadata),
+        ("enrichment", EnrichmentMetadata),
+    )
+    normalized: dict[str, Any] = {}
+    for name, model_type in section_models:
+        section = document.get(name, {})
+        encoded = json.dumps(section, ensure_ascii=False, separators=(",", ":"))
+        normalized[name] = _model_json_dict(model_type.model_validate_json(encoded, strict=True))
+    return normalized
+
+
 def canonical_event_bytes(event: UnifiedEventV2 | Mapping[str, Any]) -> bytes:
-    document = _model_json_dict(event) if isinstance(event, UnifiedEventV2) else dict(event)
-    covered = {name: document.get(name, {}) for name in ("transport", "event", "pipeline", "enrichment")}
+    covered = _canonical_event_sections(event)
     return json.dumps(covered, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
 
 

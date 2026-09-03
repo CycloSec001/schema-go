@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 
@@ -115,6 +116,16 @@ def test_generated_unified_event_fixture_is_strict_and_attested() -> None:
             trusted_validators=frozenset({"cyclosec-parsing-engine-v2@2.1.0"}),
         ),
     )
+
+
+def test_canonical_event_hash_normalizes_equivalent_timestamp_precision() -> None:
+    document = json.loads(_load("unified_event_v2_1_valid"))
+    short_fraction = copy.deepcopy(document)
+    padded_fraction = copy.deepcopy(document)
+    short_fraction["event"]["occurred_at"] = "2026-09-03T03:29:49.41158Z"
+    padded_fraction["event"]["occurred_at"] = "2026-09-03T03:29:49.411580Z"
+
+    assert canonical_event_hash(short_fraction) == canonical_event_hash(padded_fraction)
 
 
 def test_generated_unknown_field_fixture_is_rejected() -> None:
