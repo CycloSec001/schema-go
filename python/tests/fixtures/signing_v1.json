@@ -1,0 +1,22 @@
+{
+  "key": "fixture-secret",
+  "canonical_input": {"z":1.2300,"negative_zero":-0.0,"large_integer":9007199254740993,"tiny":1e-7,"null_value":null,"unicode":"é雪","\ud800":1,"\ufffd":2},
+  "canonical_json": "{\"large_integer\":9007199254740993,\"negative_zero\":0,\"null_value\":null,\"tiny\":0.0000001,\"unicode\":\"é雪\",\"z\":1.23,\"�\":2}",
+  "batch": {
+    "schema_version": "2.1.0",
+    "batch_id": "018f5e5c-1f5f-7000-8000-000000000010",
+    "tenant": {"id": "tenant-é"},
+    "agent": {
+      "id": "agent-1",
+      "version": "2.1.0",
+      "hostname": "sensor<east>",
+      "labels": {"é": "snow 雪", "z": "tab\tand\nline"}
+    },
+    "signature": {"algorithm": "hmac-sha256", "key_id": "fixture", "value": "ignored"},
+    "sent_at": "2026-10-25T01:00:00.123456Z",
+    "event_count": 0,
+    "events": []
+  },
+  "batch_signing_json": "{\"agent\":{\"hostname\":\"sensor<east>\",\"id\":\"agent-1\",\"labels\":{\"z\":\"tab\\tand\\nline\",\"é\":\"snow 雪\"},\"version\":\"2.1.0\"},\"batch_id\":\"018f5e5c-1f5f-7000-8000-000000000010\",\"event_count\":0,\"events\":[],\"schema_version\":\"2.1.0\",\"sent_at\":\"2026-10-25T01:00:00.123456Z\",\"tenant\":{\"id\":\"tenant-é\"}}",
+  "signature": "sTJyonzhyZJDB4dKBV5xzip1g7Q3BMtjoVUr7o-wjIM"
+}

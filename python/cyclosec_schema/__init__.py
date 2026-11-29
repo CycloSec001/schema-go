@@ -12,6 +12,7 @@ from cyclosec_schema.kafka import (
     build_incident_record,
     decode_headers,
 )
+from cyclosec_schema.canonical_signing import canonical_json_bytes, canonical_signing_bytes
 from cyclosec_schema.models import *  # noqa: F403
 from cyclosec_schema.registry import (
     CachedSchemaRegistryResolver,

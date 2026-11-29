@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import copy
+import base64
+import hashlib
+import hmac
 import json
 from pathlib import Path
 
@@ -17,6 +20,8 @@ from cyclosec_schema import (
     canonical_incident_bytes,
     canonical_incident_hash,
     canonical_event_hash,
+    canonical_json_bytes,
+    canonical_signing_bytes,
     decode_headers,
     parse_detection_finding,
     parse_incident,
@@ -126,6 +131,17 @@ def test_canonical_event_hash_normalizes_equivalent_timestamp_precision() -> Non
     padded_fraction["event"]["occurred_at"] = "2026-09-03T03:29:49.411580Z"
 
     assert canonical_event_hash(short_fraction) == canonical_event_hash(padded_fraction)
+
+
+def test_canonical_signing_fixture_matches_go() -> None:
+    fixture = json.loads((Path(__file__).parent / "fixtures" / "signing_v1.json").read_text())
+
+    assert canonical_json_bytes(fixture["canonical_input"]).decode("utf-8") == fixture["canonical_json"]
+    signing_bytes = canonical_signing_bytes(fixture["batch"])
+    assert signing_bytes.decode("utf-8") == fixture["batch_signing_json"]
+    signature = hmac.new(fixture["key"].encode(), signing_bytes, hashlib.sha256).digest()
+    encoded = base64.urlsafe_b64encode(signature).decode("ascii").rstrip("=")
+    assert encoded == fixture["signature"]
 
 
 def test_generated_unknown_field_fixture_is_rejected() -> None:
