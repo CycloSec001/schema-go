@@ -54,9 +54,28 @@ must be committed; release CI verifies that regeneration produces no Git diff.
 Docker validation:
 
 ```bash
-docker build -t cyclosec/schema-contract-check:local .
+docker build --target contract-check -t cyclosec/schema-contract-check:local .
 docker run --rm cyclosec/schema-contract-check:local
 ```
+
+The Dockerfile contains two distinct images used by `Engines/docker-compose.yml`:
+
+- `contract-check`: verifies generated Go/Python contracts, tests, and JSON/Avro Registry dry-runs. It is an on-demand validation job, not a long-running backend service.
+- `registry-init`: packages the generated registry artifacts and `register_schemas.py`; Engines runs it once after Schema Registry is healthy to register the configured format. It is not the Schema Registry server.
+
+The currently published Docker Hub tags are `shreesh2025/schema-contract-check:2.1.0` and `shreesh2025/schema-registry-init:2.1.0`, each also tagged `latest`. Build and publish versioned images from this directory with:
+
+```bash
+docker buildx build --platform linux/amd64 --target contract-check \
+  -t shreesh2025/schema-contract-check:2.1.0 \
+  -t shreesh2025/schema-contract-check:latest --push .
+
+docker buildx build --platform linux/amd64 --target registry-init \
+  -t shreesh2025/schema-registry-init:2.1.0 \
+  -t shreesh2025/schema-registry-init:latest --push .
+```
+
+The GitHub release workflow currently publishes these images to GHCR. Docker Hub publishing is a separate manual release step unless the workflow is extended with protected Docker Hub credentials. Keep repository visibility and pull permissions aligned with the environments that consume these images.
 
 From the backend Compose stack:
 
