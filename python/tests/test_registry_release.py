@@ -240,10 +240,66 @@ def test_unpublished_subject_preflight_allows_exact_existing_release(
     )
     client = _RecordingRegistryClient(
         [1],
-        version_document={"id": 5, "schema": "{}\n", "schemaType": "JSON"},
+        version_document={
+            "id": 5,
+            "schema": "{}\n",
+            "schemaType": "JSON",
+            "metadata": {"properties": {"artifact.fingerprint": item["artifact_fingerprint"]}},
+        },
     )
 
     register_schemas.verify_release_preconditions(client, [(item, "{}\n")])
+
+    assert all(method == "GET" for method, _, _, _ in client.calls)
+
+
+def test_unpublished_subject_preflight_allows_normalized_existing_schema_with_matching_fingerprint(
+    tmp_path: Path,
+) -> None:
+    artifact = b'{"name":"contract","type":"object"}\n'
+    item = _registration(
+        tmp_path,
+        subject="cyclosec.detection.findings.v1",
+        content=artifact,
+        requires_unpublished_subject=True,
+    )
+    client = _RecordingRegistryClient(
+        [1],
+        version_document={
+            "id": 5,
+            "schema": '{"type":"object","name":"contract"}',
+            "schemaType": "JSON",
+            "metadata": {"properties": {"artifact.fingerprint": item["artifact_fingerprint"]}},
+        },
+    )
+
+    register_schemas.verify_release_preconditions(client, [(item, artifact.decode())])
+
+    assert all(method == "GET" for method, _, _, _ in client.calls)
+
+
+def test_unpublished_subject_preflight_rejects_normalized_schema_with_different_fingerprint(
+    tmp_path: Path,
+) -> None:
+    artifact = b'{"name":"contract","type":"object"}\n'
+    item = _registration(
+        tmp_path,
+        subject="cyclosec.detection.findings.v1",
+        content=artifact,
+        requires_unpublished_subject=True,
+    )
+    client = _RecordingRegistryClient(
+        [1],
+        version_document={
+            "id": 5,
+            "schema": '{"type":"object","name":"contract"}',
+            "schemaType": "JSON",
+            "metadata": {"properties": {"artifact.fingerprint": "different"}},
+        },
+    )
+
+    with pytest.raises(RuntimeError, match="already has versions"):
+        register_schemas.verify_release_preconditions(client, [(item, artifact.decode())])
 
     assert all(method == "GET" for method, _, _, _ in client.calls)
 

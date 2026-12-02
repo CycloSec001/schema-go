@@ -239,6 +239,7 @@ def verify_release_preconditions(
             artifact=artifact,
             schema_format=item["format"],
             versions=versions,
+            expected_fingerprint=item["artifact_fingerprint"],
         )
         if existing is not None:
             continue
@@ -255,6 +256,7 @@ def _existing_registration(
     artifact: str,
     schema_format: str,
     versions: list[Any] | None = None,
+    expected_fingerprint: str | None = None,
 ) -> dict[str, Any] | None:
     if versions is None:
         versions = client.request(
@@ -270,9 +272,33 @@ def _existing_registration(
         version_document = client.request("GET", f"/subjects/{subject}/versions/{version}")
         if not isinstance(version_document, dict):
             raise RuntimeError(f"Registry returned an invalid version document for {subject}")
-        if version_document.get("schema") == artifact and version_document.get("schemaType") == schema_format:
+        existing_schema = version_document.get("schema")
+        if (
+            version_document.get("schemaType") != schema_format
+            or not _schemas_match(existing_schema, artifact)
+        ):
+            continue
+        metadata = version_document.get("metadata")
+        properties = metadata.get("properties") if isinstance(metadata, dict) else None
+        existing_fingerprint = (
+            properties.get("artifact.fingerprint") if isinstance(properties, dict) else None
+        )
+        if existing_fingerprint == expected_fingerprint and expected_fingerprint is not None:
+            return version_document
+        if existing_fingerprint is None and existing_schema == artifact:
             return version_document
     return None
+
+
+def _schemas_match(existing_schema: Any, artifact: str) -> bool:
+    if existing_schema == artifact:
+        return True
+    if not isinstance(existing_schema, str):
+        return False
+    try:
+        return json.loads(existing_schema) == json.loads(artifact)
+    except json.JSONDecodeError:
+        return False
 
 
 def publish_registration(
@@ -286,6 +312,7 @@ def publish_registration(
         subject=subject,
         artifact=artifact,
         schema_format=item["format"],
+        expected_fingerprint=item["artifact_fingerprint"],
     )
     if existing is not None:
         return {
